@@ -1,0 +1,55 @@
+name: Tokyo 7.3 browser test
+on:
+  push:
+    paths:
+      - 'tokyo-phase7-3.html'
+      - '.github/workflows/tokyo-phase7-3-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Test preview
+        run: |
+          mkdir -p evidence
+          python3 -m http.server 8765 > /tmp/tokyo-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const report={errors:[],samples:[]};
+          try {
+            const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+            page.on('pageerror',e=>report.errors.push(e.message));
+            page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text())});
+            const response=await page.goto('http://127.0.0.1:8765/tokyo-phase7-3.html');
+            report.localStatus=response.status();
+            await page.waitForFunction(()=>typeof window.performanceStats==='function',{},{timeout:15000});
+            report.geometry=await page.evaluate(()=>window.prototypeStats);
+            for(const p of [0,.25,.5,.75,1]){
+              await page.evaluate(p=>window.scrollTo(0,p*(document.documentElement.scrollHeight-innerHeight)),p);
+              await page.waitForTimeout(3000);
+              const stats=await page.evaluate(()=>window.performanceStats());
+              report.samples.push({target:p,...stats});
+              await page.screenshot({path:'evidence/scroll-'+p+'.png'});
+            }
+            try{const r=await page.request.get('https://hiro2821.github.io/japan-city-collection/tokyo-phase7-3.html',{timeout:15000});report.publicStatus=r.status();report.publicMatches=(await r.text()).trim()===fs.readFileSync('tokyo-phase7-3.html','utf8').trim()}catch(e){report.publicError=String(e)}
+          }catch(e){report.errors.push(String(e))}
+          finally{await browser.close();fs.writeFileSync('evidence/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));}
+          if(report.errors.length||report.samples.length!==5||report.samples.some(s=>s.failed||s.lost||Math.abs(s.progress-s.target)>.05))process.exitCode=1;
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tokyo-7-3-evidence
+          path: evidence/
+          retention-days: 3
