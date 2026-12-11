@@ -1,0 +1,68 @@
+name: Tokyo fixed resolution comparison
+on:
+  push:
+    paths:
+      - '.github/workflows/tokyo-fixed-comparison.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Compare fixed resolution
+        run: |
+          mkdir -p evidence
+          python3 -m http.server 8765 > /tmp/tokyo-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import {performance} from 'node:perf_hooks';
+          const report={errors:[],runs:[]};
+          let browser;
+          try {
+            browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            for(const [i,version] of ['7-4','7-5','7-5','7-4'].entries()){
+              const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+              const run={version,iteration:i,samples:[]};report.runs.push(run);
+              page.on('pageerror',e=>report.errors.push(e.message));
+              page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text())});
+              const file='tokyo-phase'+version+'.html';
+              const original=fs.readFileSync(file,'utf8');
+              if(version==='7-4'){
+                if(!original.includes('if(fps<48)')||!original.includes('else if(fps>57)'))throw Error('Baseline patch mismatch');
+                await page.route('**/'+file+'?fixed=1',route=>route.fulfill({contentType:'text/html',body:original.replace('if(fps<48)','if(false)').replace('else if(fps>57)','else if(false)')}));
+              }
+              await page.goto('http://127.0.0.1:8765/'+file+'?fixed=1');
+              await page.waitForFunction(()=>typeof window.performanceStats==='function');
+              run.geometry=await page.evaluate(()=>window.prototypeStats);
+              for(const p of [0,.25,.5,.75,1]){
+                await page.evaluate(p=>window.scrollTo(0,p*(document.documentElement.scrollHeight-innerHeight)),p);
+                await page.waitForFunction(p=>Math.abs(window.performanceStats().progress-p)<.001,p);
+                await page.waitForTimeout(1000);
+                const a=await page.evaluate(()=>window.performanceStats()),t=performance.now();
+                await page.waitForTimeout(4000);
+                const b=await page.evaluate(()=>window.performanceStats()),fps=(b.frames-a.frames)*1000/(performance.now()-t);
+                run.samples.push({target:p,...b,measuredFPS:fps});
+                for(const s of [a,b])if(s.width!==390||s.height!==844||s.quality!==1||s.failed||s.lost||Math.abs(s.progress-p)>.001)throw Error('Invalid sample '+JSON.stringify(s));
+                await page.screenshot({path:'evidence/'+version+'-'+i+'-'+p+'.png'});
+              }
+              await page.close();
+            }
+          }catch(e){report.errors.push(String(e))}
+          finally{if(browser)await browser.close();fs.writeFileSync('evidence/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));}
+          if(report.errors.length||report.runs.length!==4||report.runs.some(r=>r.samples.length!==5))process.exitCode=1;
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tokyo-fixed-comparison
+          path: evidence/
+          retention-days: 3
