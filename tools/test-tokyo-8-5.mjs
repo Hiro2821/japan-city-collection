@@ -12,16 +12,21 @@ try {
   page.on('pageerror', e => report.errors.push(e.message));
   page.on('console', m => { if(m.type()==='error') report.errors.push(m.text()); });
   await page.addInitScript(() => {
-    // Count actual submissions from this prototype's two drawArrays passes.
+    // Count actual submissions from this prototype's two passes.
     const proto = WebGLRenderingContext.prototype;
-    const {drawArrays, bufferData} = proto;
+    const {drawArrays, drawElements, bufferData} = proto;
     const audit = window.audit = {frames:[], southTop:-Infinity};
+    let elements;
     proto.bufferData = function(target, data, usage) {
       // Bound all triangles that reach the southern camera corridor (z >= 350).
+      if(data instanceof Uint32Array) elements=data;
       if(data instanceof Float32Array && data.length > 6) {
-        for(let i=0;i<data.length;i+=21) {
-          if(Math.max(data[i+2],data[i+9],data[i+16])>=350)
-            audit.southTop=Math.max(audit.southTop,data[i+1],data[i+8],data[i+15]);
+        const count=elements?elements.length:data.length/7;
+        const offset=i=>7*(elements?elements[i]:i);
+        for(let i=0;i<count;i+=3) {
+          const a=offset(i), b=offset(i+1), c=offset(i+2);
+          if(Math.max(data[a+2],data[b+2],data[c+2])>=350)
+            audit.southTop=Math.max(audit.southTop,data[a+1],data[b+1],data[c+1]);
         }
       }
       return bufferData.call(this,target,data,usage);
@@ -33,6 +38,12 @@ try {
       callback(ms);
       if(current.drawCalls) audit.frames.push(current);
     });
+    proto.drawElements = function(mode,count,type,offset) {
+      if(mode!==this.TRIANGLES) throw Error('Unexpected indexed primitive');
+      current.drawCalls++;
+      current.triangles+=count/3;
+      return drawElements.call(this,mode,count,type,offset);
+    };
     proto.drawArrays = function(mode,start,count) {
       current.drawCalls++;
       if(mode===this.TRIANGLES) current.triangles+=count/3;
