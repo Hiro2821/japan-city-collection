@@ -7,29 +7,32 @@ for(const mode of ['none','sky','city','before','after']){
   try {
     const page=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
     await page.addInitScript(mode=>{
-      const proto=WebGLRenderingContext.prototype;
       const timings=window.timings={mode,shaderMs:0};
-      for(const key of ['getShaderParameter','getProgramParameter','drawArrays','drawElements','bufferData']){
-        const original=proto[key];
-        proto[key]=function(...args){
-          const start=performance.now();
-          if(key==='bufferData'&&!timings.uploadStart)timings.uploadStart=start;
-          if(key==='drawArrays'&&!timings.firstSubmit)timings.firstSubmit=start;
-          if(key==='drawArrays'&&['city','none'].includes(mode))return;
-          if(key==='drawElements'&&['sky','none'].includes(mode))return;
-          const result=original.apply(this,args);
-          if(key.startsWith('get'))timings.shaderMs+=performance.now()-start;
+      function instrument(proto){
+        for(const key of ['getShaderParameter','getProgramParameter','drawArrays','drawElements','bufferData']){
+          const original=proto[key];
+          proto[key]=function(...args){
+            const start=performance.now();
+            if(key==='bufferData'&&!timings.uploadStart)timings.uploadStart=start;
+            if(key==='drawArrays'&&!timings.firstSubmit)timings.firstSubmit=start;
+            if(key==='drawArrays'&&['city','none'].includes(mode))return;
+            if(key==='drawElements'&&['sky','none'].includes(mode))return;
+            const result=original.apply(this,args);
+            if(key.startsWith('get'))timings.shaderMs+=performance.now()-start;
+            return result;
+          };
+        }
+        const read=proto.readPixels;
+        proto.readPixels=function(...args){
+          const t=performance.now();
+          const result=read.apply(this,args);
+          timings.ready=performance.now();
+          timings.wait=timings.ready-t;
           return result;
         };
       }
-      const read=proto.readPixels;
-      proto.readPixels=function(...args){
-        const t=performance.now();
-        const result=read.apply(this,args);
-        timings.ready=performance.now();
-        timings.wait=timings.ready-t;
-        return result;
-      };
+      instrument(WebGLRenderingContext.prototype);
+      if(window.WebGL2RenderingContext) instrument(WebGL2RenderingContext.prototype);
     },mode);
     await page.route('**/tokyo-phase8-4.html*',route=>{
       let html=fs.readFileSync(mode==='after'?'tokyo-phase8-4.html':process.argv[2],'utf8');

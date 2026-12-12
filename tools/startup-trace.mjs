@@ -10,16 +10,19 @@ export async function traceStartup(page) {
     transferMode: 'ReportEvents'
   });
   await page.addInitScript(() => {
-    const proto = WebGLRenderingContext.prototype;
-    for (const key of ['compileShader','linkProgram','getProgramParameter','bufferData','texImage2D','drawArrays','drawElements']) {
-      const original = proto[key];
-      proto[key] = function(...args) {
-        performance.mark(key+'-begin');
-        const result = original.apply(this,args);
-        performance.mark(key+'-end');
-        return result;
-      };
+    function instrument(proto){
+      for (const key of ['compileShader','linkProgram','getProgramParameter','bufferData','texImage2D','drawArrays','drawElements']) {
+        const original = proto[key];
+        proto[key] = function(...args) {
+          performance.mark(key+'-begin');
+          const result = original.apply(this,args);
+          performance.mark(key+'-end');
+          return result;
+        };
+      }
     }
+    instrument(WebGLRenderingContext.prototype);
+    if(window.WebGL2RenderingContext) instrument(WebGL2RenderingContext.prototype);
   });
   return async () => {
     const frames = await page.evaluate(()=>audit.frames);

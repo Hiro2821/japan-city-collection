@@ -17,24 +17,7 @@ try {
   await page.addInitScript(sync => {
     const pixel = new Uint8Array(4);
     // Count actual submissions from this prototype's two passes.
-    const proto = WebGLRenderingContext.prototype;
-    const {drawArrays, drawElements, bufferData} = proto;
     const audit = window.audit = {frames:[], southTop:-Infinity};
-    let elements;
-    proto.bufferData = function(target, data, usage) {
-      // Bound all triangles that reach the southern camera corridor (z >= 350).
-      if(data instanceof Uint32Array) elements=data;
-      if(data instanceof Float32Array && data.length > 6) {
-        const count=elements?elements.length:data.length/7;
-        const offset=i=>7*(elements?elements[i]:i);
-        for(let i=0;i<count;i+=3) {
-          const a=offset(i), b=offset(i+1), c=offset(i+2);
-          if(Math.max(data[a+2],data[b+2],data[c+2])>=350)
-            audit.southTop=Math.max(audit.southTop,data[a+1],data[b+1],data[c+1]);
-        }
-      }
-      return bufferData.call(this,target,data,usage);
-    };
     let current;
     const raf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = callback => raf(ms => {
@@ -46,21 +29,41 @@ try {
         audit.frames.push(current);
       }
     });
-    proto.drawElements = function(mode,count,type,offset) {
-      if(mode!==this.TRIANGLES) throw Error('Unexpected indexed primitive');
-      current.drawCalls++;
-      current.triangles+=count/3;
-      drawElements.call(this,mode,count,type,offset);
-      if(sync && audit.frames.length%2===1)
-        this.readPixels(0,0,1,1,this.RGBA,this.UNSIGNED_BYTE,pixel);
-    };
-    proto.drawArrays = function(mode,start,count) {
-      current.drawCalls++;
-      if(mode===this.TRIANGLES) current.triangles+=count/3;
-      else if(mode===this.POINTS) current.points+=count;
-      else throw Error('Unexpected primitive');
-      return drawArrays.call(this,mode,start,count);
-    };
+    function instrument(proto){
+      const {drawArrays, drawElements, bufferData} = proto;
+      let elements;
+      proto.bufferData = function(target, data, usage) {
+        // Bound all triangles that reach the southern camera corridor (z >= 350).
+        if(data instanceof Uint32Array) elements=data;
+        if(data instanceof Float32Array && data.length > 6) {
+          const count=elements?elements.length:data.length/7;
+          const offset=i=>7*(elements?elements[i]:i);
+          for(let i=0;i<count;i+=3) {
+            const a=offset(i), b=offset(i+1), c=offset(i+2);
+            if(Math.max(data[a+2],data[b+2],data[c+2])>=350)
+              audit.southTop=Math.max(audit.southTop,data[a+1],data[b+1],data[c+1]);
+          }
+        }
+        return bufferData.call(this,target,data,usage);
+      };
+      proto.drawElements = function(mode,count,type,offset) {
+        if(mode!==this.TRIANGLES) throw Error('Unexpected indexed primitive');
+        current.drawCalls++;
+        current.triangles+=count/3;
+        drawElements.call(this,mode,count,type,offset);
+        if(sync && audit.frames.length%2===1)
+          this.readPixels(0,0,1,1,this.RGBA,this.UNSIGNED_BYTE,pixel);
+      };
+      proto.drawArrays = function(mode,start,count) {
+        current.drawCalls++;
+        if(mode===this.TRIANGLES) current.triangles+=count/3;
+        else if(mode===this.POINTS) current.points+=count;
+        else throw Error('Unexpected primitive');
+        return drawArrays.call(this,mode,start,count);
+      };
+    }
+    instrument(WebGLRenderingContext.prototype);
+    if(window.WebGL2RenderingContext) instrument(WebGL2RenderingContext.prototype);
   },probe);
   const stopTrace = await traceStartup(page);
   const response = await page.goto('http://127.0.0.1:8765/tokyo-phase8-4.html');
@@ -95,10 +98,10 @@ try {
     await page.screenshot({path:'evidence/scroll-'+p+'.png'});
   }
   Object.assign(report,await page.evaluate(()=>{
-    const diagnostics=window.metrics();
+    const diagnostics={...window.metrics(),api:gl.getParameter(gl.VERSION)};
     const [first,...rest]=audit.frames;
     const peak=Object.fromEntries(['triangles','drawCalls','points'].map(k=>[k,Math.max(...rest.map(f=>f[k]))]));
-    return {diagnostics,first,steadyPeak:peak,glError:document.querySelector('canvas').getContext('webgl').getError()};
+    return {diagnostics,first,steadyPeak:peak,glError:gl.getError()};
   }));
   if(report.localStatus!==200 || report.glError || !(report.camera.clearance>4) ||
     [report.first,report.steadyPeak].some(f=>f.triangles!==report.geometry.triangles ||

@@ -2,7 +2,9 @@
 #panel pre{font:12px/1.6 monospace;white-space:pre-wrap}
 #panel button{padding:12px;background:#ffdfb5;border:0;border-radius:5px}
 </style><canvas id="c"></canvas><header><span>JAPAN — THE CITY COLLECTION 2.0</span><span>01 / TOKYO</span></header><main></main><div class="copy"><p id="chapter">01 — TWILIGHT</p><h1>TOKYO</h1><p id="sub">夕暮れから、光の海へ。</p></div><footer><span>SCROLL TO EXPLORE</span><div class="track"><div class="fill" id="fill"></div></div><span id="pct">00%</span></footer><button id="diag" aria-label="描画性能を表示">FPS —</button><section id="panel" hidden><pre></pre><button>結果をコピー</button></section><div id="error" role="alert"></div><script>
-const c=document.querySelector('#c'),error=document.querySelector('#error'),diag=document.querySelector('#diag');let raf=0,lost=false,failed=false;function fail(message){failed=true;cancelAnimationFrame(raf);raf=0;error.textContent=message;error.style.display='block';}window.addEventListener('error',e=>fail('描画エラー: '+e.message));c.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;fail('描画を停止しました。GPUの復帰を待っています。')});c.addEventListener('webglcontextrestored',()=>location.reload());const gl=c.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:false});if(!gl){fail('WebGL が利用できません。');throw Error('WebGL unavailable')}
+const c=document.querySelector('#c'),error=document.querySelector('#error'),diag=document.querySelector('#diag');let raf=0,lost=false,failed=false;function fail(message){failed=true;cancelAnimationFrame(raf);raf=0;error.textContent=message;error.style.display='block';}window.addEventListener('error',e=>fail('描画エラー: '+e.message));c.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;fail('描画を停止しました。GPUの復帰を待っています。')});c.addEventListener('webglcontextrestored',()=>location.reload());const options={antialias:false,alpha:false,preserveDrawingBuffer:false};
+const gl2=c.getContext('webgl2',options);
+const gl=gl2||c.getContext('webgl',options);if(!gl){fail('WebGL が利用できません。');throw Error('WebGL unavailable')}
 const vs=`attribute vec3 pos;attribute vec3 col;attribute float light;uniform mat4 vp;uniform vec3 eye;varying vec3 color;varying float lum;varying vec3 world;void main(){gl_Position=vp*vec4(pos,1.);color=col;lum=light;world=pos;}`;
 const fs=`precision highp float;varying vec3 color;varying float lum;varying vec3 world;uniform float night;uniform vec3 fog;uniform vec3 eye;uniform float time;uniform vec3 sunDir;
 vec3 grade(vec3 x){x=max(x,0.);return pow(clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.),vec3(.95));}
@@ -32,7 +34,7 @@ function vertex(p,k,l){
 }
 function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 // Reuse the two shared corners of every quad when 32-bit indices are supported.
-let indices=gl.getExtension('OES_element_index_uint') ? new Uint32Array(300000) : null;
+let indices=gl2||gl.getExtension('OES_element_index_uint') ? new Uint32Array(300000) : null;
 let indexCount=0;
 function triangleIndices(a,b,c){
   indices[indexCount++]=a; indices[indexCount++]=b; indices[indexCount++]=c;
@@ -187,7 +189,25 @@ copy.onclick=async()=>{
 };
 function schedule(){if(!raf&&!lost&&!failed&&!document.hidden)raf=requestAnimationFrame(draw)}document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);raf=0;last=0;elapsed=0;samples=0;if(!document.hidden)schedule()});
 const shots=[[[440,260,470],[0,135,0]],[[280,205,430],[-15,150,-25]],[[-330,260,490],[-35,115,-100]],[[-660,470,650],[10,95,-200]],[[1370,420,920],[350,105,-300]]];function camera(p){let q=p*(shots.length-1),i=Math.min(shots.length-2,Math.floor(q)),u=q-i;function interp(k){return shots[i][k].map((a,j)=>{let b=shots[i+1][k][j],m=(b-shots[Math.max(0,i-1)][k][j])*.5,n=(shots[Math.min(shots.length-1,i+2)][k][j]-a)*.5;return (2*u*u*u-3*u*u+1)*a+(u*u*u-2*u*u+u)*m+(-2*u*u*u+3*u*u)*b+(u*u*u-u*u)*n})}return [interp(0),interp(1)]}
-function draw(ms=0){raf=0;if(lost||failed||document.hidden)return;let dt=last?Math.max(0,ms-last):16.67;hasPrevious=!!last;last=ms;clock+=Math.min(100,dt);elapsed+=dt;samples++;if(elapsed>=2000){fps=1000*samples/elapsed;if(!new URLSearchParams(location.search).has('fixed')&&fps<48){quality=Math.max(.55,quality-.1);good=0;resize()}else if(!new URLSearchParams(location.search).has('fixed')&&fps>57){if(++good>=3){quality=Math.min(1,quality+.05);good=0;resize()}}else good=0;elapsed=0;samples=0;diag.textContent=Math.round(fps)+' FPS';}progress+=(target-progress)*(1-Math.exp(-Math.min(100,dt)/185));if(Math.abs(target-progress)<.0001)progress=target;let p=progress,[e,t]=camera(p),night=.12+.88*(p*p*(3-2*p)),fog=[.36-.27*night,.28-.18*night,.26-.13*night],sunDir=norm([-1,.13-.23*p,-.4]),f=norm(t.map((x,i)=>x-e[i])),r=norm(cross(f,[0,1,0])),up=cross(r,f),aspect=c.width/c.height;gl.clearColor(...fog,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.useProgram(sky);gl.bindBuffer(gl.ARRAY_BUFFER,sb);for(let [a] of attrs)gl.disableVertexAttribArray(a);gl.enableVertexAttribArray(sp);gl.vertexAttribPointer(sp,2,gl.FLOAT,false,8,0);for(let [k,val] of [['rightV',r],['upV',up],['forwardV',f],['sunDir',sunDir]])gl.uniform3fv(SU[k],val);gl.uniform1f(SU.aspect,aspect);gl.uniform1f(SU.halfTan,Math.tan(.48)/Math.min(1,aspect/.78));gl.uniform1f(SU.night,night);gl.drawArrays(gl.TRIANGLES,0,3);gl.disableVertexAttribArray(sp);gl.enable(gl.DEPTH_TEST);gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,buf);for(let [a,n,o] of attrs){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,28,o)}gl.uniformMatrix4fv(U.vp,false,new Float32Array(matrix(e,t,aspect)));gl.uniform3fv(U.eye,e);gl.uniform3fv(U.fog,fog);gl.uniform3fv(U.sunDir,sunDir);gl.uniform1f(U.time,clock*.001);gl.uniform1f(U.night,night);
+// Avoid building a large command backlog before the compositor's first sync.
+// Poll without blocking. Keep the last submitted timestamp for motion and metrics.
+const pending=[];
+function atCapacity(){
+  while(pending.length){
+    const status=gl2.clientWaitSync(pending[0],0,0);
+    if(status===gl2.TIMEOUT_EXPIRED)return pending.length>=2;
+    gl2.deleteSync(pending.shift());
+    if(status===gl2.WAIT_FAILED){fail('GPU 同期に失敗しました。');return true}
+  }
+  return false;
+}
+function draw(ms=0){raf=0;if(lost||failed||document.hidden)return;
+if(atCapacity()){schedule();return}
+let dt=last?Math.max(0,ms-last):16.67;hasPrevious=!!last;last=ms;clock+=Math.min(100,dt);elapsed+=dt;samples++;if(elapsed>=2000){fps=1000*samples/elapsed;if(!new URLSearchParams(location.search).has('fixed')&&fps<48){quality=Math.max(.55,quality-.1);good=0;resize()}else if(!new URLSearchParams(location.search).has('fixed')&&fps>57){if(++good>=3){quality=Math.min(1,quality+.05);good=0;resize()}}else good=0;elapsed=0;samples=0;diag.textContent=Math.round(fps)+' FPS';}progress+=(target-progress)*(1-Math.exp(-Math.min(100,dt)/185));if(Math.abs(target-progress)<.0001)progress=target;let p=progress,[e,t]=camera(p),night=.12+.88*(p*p*(3-2*p)),fog=[.36-.27*night,.28-.18*night,.26-.13*night],sunDir=norm([-1,.13-.23*p,-.4]),f=norm(t.map((x,i)=>x-e[i])),r=norm(cross(f,[0,1,0])),up=cross(r,f),aspect=c.width/c.height;gl.clearColor(...fog,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.useProgram(sky);gl.bindBuffer(gl.ARRAY_BUFFER,sb);for(let [a] of attrs)gl.disableVertexAttribArray(a);gl.enableVertexAttribArray(sp);gl.vertexAttribPointer(sp,2,gl.FLOAT,false,8,0);for(let [k,val] of [['rightV',r],['upV',up],['forwardV',f],['sunDir',sunDir]])gl.uniform3fv(SU[k],val);gl.uniform1f(SU.aspect,aspect);gl.uniform1f(SU.halfTan,Math.tan(.48)/Math.min(1,aspect/.78));gl.uniform1f(SU.night,night);gl.drawArrays(gl.TRIANGLES,0,3);gl.disableVertexAttribArray(sp);gl.enable(gl.DEPTH_TEST);gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,buf);for(let [a,n,o] of attrs){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,28,o)}gl.uniformMatrix4fv(U.vp,false,new Float32Array(matrix(e,t,aspect)));gl.uniform3fv(U.eye,e);gl.uniform3fv(U.fog,fog);gl.uniform3fv(U.sunDir,sunDir);gl.uniform1f(U.time,clock*.001);gl.uniform1f(U.night,night);
 if(indexed) gl.drawElements(gl.TRIANGLES,vertexCount,gl.UNSIGNED_INT,0);
 else gl.drawArrays(gl.TRIANGLES,0,vertexCount);
+if(gl2){
+  const fence=gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE,0);
+  if(fence)pending.push(fence);
+}
 let percent=Math.round(p*100);if(percent!==previous){previous=percent;fill.style.width=p*100+'%';pct.textContent=percent+'%';chapter.textContent=p<.33?'01 — TWILIGHT':p<.72?'02 — BLUE HOUR':'03 — CITY OF LIGHT';sub.textContent=p<.33?'夕暮れから、光の海へ。':p<.72?'街に、灯りがともる。':'眠らない都市。';}record(ms,hasPrevious?dt:null);frames++;schedule()}window.performanceStats=()=>({fps,quality,frames,width:c.width,height:c.height,lost,failed,progress});window.prototypeStats={triangles:vertexCount/3+1,drawCalls:2,buildings,windows,members,roads,trees,farBuildings,indexed,bufferBytes:used*4+(indexed?vertexCount*4:0)};v=null;schedule();</script></html>
