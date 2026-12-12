@@ -3,7 +3,8 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 
 // Diagnostic control only. Drain queued GPU work every second frame in a fresh browser.
-const probe = process.env.TOKYO_SYNC_PROBE === '1';
+const mode = process.env.TOKYO_CONTROL || 'normal';
+const probe = mode !== 'normal';
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
   args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader']
@@ -64,8 +65,18 @@ try {
     }
     instrument(WebGLRenderingContext.prototype);
     if(window.WebGL2RenderingContext) instrument(WebGL2RenderingContext.prototype);
-  },probe);
-  const stopTrace = await traceStartup(page);
+  },mode==='sync');
+  // Control the API and queue limit independently, without changing the scene.
+  if(mode==='unbounded') await page.addInitScript(()=>{
+    WebGL2RenderingContext.prototype.fenceSync=()=>null;
+  });
+  if(mode==='legacy') await page.addInitScript(()=>{
+    const get=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...args){
+      return type==='webgl2'?null:get.call(this,type,...args);
+    };
+  });
+  const stopTrace = await traceStartup(page,mode);
   const response = await page.goto('http://127.0.0.1:8765/tokyo-phase8-4.html');
   report.localStatus=response.status();
   await page.waitForFunction(()=>window.audit.frames.length>=2);
@@ -112,15 +123,17 @@ try {
 } catch(e) { report.errors.push(String(e)); }
 finally {
   await browser.close();
-  fs.writeFileSync(probe?'evidence/sync-report.json':'evidence/report.json',JSON.stringify(report,null,2));
+  fs.writeFileSync(probe?'evidence/'+mode+'-report.json':'evidence/report.json',JSON.stringify(report,null,2));
   console.log(JSON.stringify(report));
 }
 if(report.errors.length||report.samples.length!==(probe?1:5)) process.exitCode=1;
 
 else if(!probe) {
-  console.log('SYNC CONTROL');
   const {execFileSync} = await import('node:child_process');
-  execFileSync(process.execPath,[process.argv[1]],{
-    stdio:'inherit',env:{...process.env,TOKYO_SYNC_PROBE:'1'}
-  });
+  for(const control of ['unbounded','legacy','sync']){
+    console.log('CONTROL',control);
+    execFileSync(process.execPath,[process.argv[1]],{
+      stdio:'inherit',env:{...process.env,TOKYO_CONTROL:control}
+    });
+  }
 }

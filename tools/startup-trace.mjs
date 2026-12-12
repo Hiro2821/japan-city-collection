@@ -1,7 +1,7 @@
 import {writeFileSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 
-export async function traceStartup(page) {
+export async function traceStartup(page,mode) {
   const session = await page.context().newCDPSession(page);
   const events = [];
   session.on('Tracing.dataCollected', ({value}) => events.push(...value));
@@ -29,7 +29,7 @@ export async function traceStartup(page) {
     const done = new Promise(resolve=>session.once('Tracing.tracingComplete',resolve));
     await session.send('Tracing.end');
     const {dataLossOccurred} = await done;
-    writeFileSync(process.env.TOKYO_SYNC_PROBE ? 'evidence/sync.json.gz' : 'evidence/startup.json.gz',gzipSync(JSON.stringify({traceEvents:events,frames})));
+    writeFileSync(mode==='normal'?'evidence/startup.json.gz':'evidence/'+mode+'.json.gz',gzipSync(JSON.stringify({traceEvents:events,frames})));
     const threads = new Map(events.filter(e=>e.name==='thread_name').map(e=>[e.tid,e.args.name]));
     const ms = us=>Math.round(us/100)/10;
     const origin = events.find(e=>e.name==='frame-0').ts - frames[0].start*1000;
@@ -52,7 +52,7 @@ export async function traceStartup(page) {
     console.log('TRACE',JSON.stringify({dataLossOccurred,frames:frames.slice(0,9),longest:longest(0,Infinity),
       init:marks.filter(e=>/begin|end/.test(e.name)).slice(0,24).map(e=>[e.name,ms(e.ts-marks[0].ts)])}));
     for(let i=1;i<frames.length;i++){
-      if(frames[i].ms-frames[i-1].ms<200) continue;
+      if(Math.max(frames[i].ms-frames[i-1].ms,frames[i].start-frames[i-1].start)<200) continue;
       const time = j=>origin+frames[j].start*1000;
       console.log('GAP',i,JSON.stringify(frames.slice(i-2<0?0:i-2,i+2)),JSON.stringify(longest(time(i-1),time(i))));
     }
