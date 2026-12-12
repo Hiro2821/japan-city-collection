@@ -1,0 +1,144 @@
+{
+  "errors": [],
+  "samples": [
+    {
+      "target": 0,
+      "fps": 15.738195124110423,
+      "quality": 0.9,
+      "frames": 49,
+      "width": 390,
+      "height": 844,
+      "lost": false,
+      "failed": false,
+      "progress": 0,
+      "intervals": 46,
+      "measuredFps": 16.04688481127469,
+      "medianMs": 66.59999999999991,
+      "p95Ms": 66.79999999999973,
+      "maxMs": 133.30000000000007
+    },
+    {
+      "target": 0.25,
+      "fps": 17,
+      "quality": 0.7000000000000001,
+      "frames": 108,
+      "width": 390,
+      "height": 844,
+      "lost": false,
+      "failed": false,
+      "progress": 0.25,
+      "intervals": 47,
+      "measuredFps": 16.023455611618704,
+      "medianMs": 66.60000000000036,
+      "p95Ms": 83.30000000000018,
+      "maxMs": 83.40000000000055
+    },
+    {
+      "target": 0.5,
+      "fps": 12.195716864237271,
+      "quality": 0.55,
+      "frames": 147,
+      "width": 390,
+      "height": 844,
+      "lost": false,
+      "failed": false,
+      "progress": 0.5,
+      "intervals": 36,
+      "measuredFps": 12.272866737122008,
+      "medianMs": 83.29999999999927,
+      "p95Ms": 83.40000000000146,
+      "maxMs": 83.5
+    },
+    {
+      "target": 0.75,
+      "fps": 12.295888254967545,
+      "quality": 0.55,
+      "frames": 187,
+      "width": 390,
+      "height": 844,
+      "lost": false,
+      "failed": false,
+      "progress": 0.75,
+      "intervals": 37,
+      "measuredFps": 12.542798060951213,
+      "medianMs": 83.29999999999927,
+      "p95Ms": 83.40000000000146,
+      "maxMs": 83.40000000000146
+    },
+    {
+      "target": 1,
+      "fps": 18.04966095907118,
+      "quality": 0.55,
+      "frames": 242,
+      "width": 390,
+      "height": 844,
+      "lost": false,
+      "failed": false,
+      "progress": 1,
+      "intervals": 52,
+      "measuredFps": 17.627118644067796,
+      "medianMs": 50.100000000000364,
+      "p95Ms": 66.80000000000109,
+      "maxMs": 83.39999999999964
+    }
+  ],
+  "localStatus": 200,
+  "geometry": {
+    "triangles": 90973,
+    "drawCalls": 2,
+    "buildings": 1146,
+    "windows": 25951,
+    "members": 650,
+    "roads": 23,
+    "trees": 86,
+    "farBuildings": 948,
+    "indexed": true,
+    "bufferBytes": 6219920
+  },
+  "camera": {
+    "minY": 205,
+    "minZ": 429.78630529023997,
+    "southTop": 105.5570068359375,
+    "clearance": 79.78630529023997
+  },
+  "diagnostics": {
+    "loadMs": 284.5,
+    "startupMaxMs": 166.6,
+    "startupStalls": 2,
+    "samples": 196,
+    "avgFPS": 14.34,
+    "low1FPS": 8.58,
+    "stallsOver100ms": 2,
+    "buffer": [
+      390,
+      844
+    ],
+    "css": [
+      390,
+      844
+    ],
+    "ratio": [
+      1,
+      1
+    ],
+    "lost": false,
+    "failed": false,
+    "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "first": {
+    "ms": 239.1,
+    "start": 243,
+    "triangles": 90973,
+    "drawCalls": 2,
+    "points": 0,
+    "end": 244.59999999999854
+  },
+  "steadyPeak": {
+    "triangles": 90973,
+    "drawCalls": 2,
+    "points": 0
+  },
+  "glError": 0,
+  "publicStatus": 200,
+  "publicMatches": false
+}

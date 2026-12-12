@@ -1,0 +1,87 @@
+{
+  "errors": [],
+  "samples": [
+    {
+      "target": 0,
+      "fps": 28.761709238955255,
+      "quality": 1,
+      "frames": 108,
+      "width": 390,
+      "height": 844,
+      "lost": false,
+      "failed": false,
+      "progress": 0,
+      "intervals": 103,
+      "measuredFps": 34.526682756771244,
+      "medianMs": 16.699999999999932,
+      "p95Ms": 33.39999999999998,
+      "maxMs": 950
+    }
+  ],
+  "localStatus": 200,
+  "geometry": {
+    "triangles": 90973,
+    "drawCalls": 2,
+    "buildings": 1146,
+    "windows": 25951,
+    "members": 650,
+    "roads": 23,
+    "trees": 86,
+    "farBuildings": 948,
+    "indexed": true,
+    "bufferBytes": 6219920
+  },
+  "camera": {
+    "minY": 205,
+    "minZ": 429.78630529023997,
+    "southTop": 105.5570068359375,
+    "clearance": 79.78630529023997
+  },
+  "diagnostics": {
+    "loadMs": 98.4,
+    "startupMaxMs": 950,
+    "startupStalls": 1,
+    "samples": 10,
+    "avgFPS": 20,
+    "low1FPS": 14.99,
+    "stallsOver100ms": 0,
+    "inner": [
+      390,
+      844
+    ],
+    "dpr": 1,
+    "requested": [
+      390,
+      844
+    ],
+    "buffer": [
+      390,
+      844
+    ],
+    "css": [
+      390,
+      844
+    ],
+    "ratio": [
+      1,
+      1
+    ],
+    "lost": false,
+    "failed": false,
+    "api": "WebGL 1.0 (OpenGL ES 2.0 Chromium)"
+  },
+  "first": {
+    "ms": 78,
+    "start": 94.89999999999418,
+    "triangles": 90973,
+    "drawCalls": 2,
+    "points": 0,
+    "end": 95.79999999998836
+  },
+  "steadyPeak": {
+    "triangles": 90973,
+    "drawCalls": 2,
+    "points": 0
+  },
+  "glError": 0
+}
