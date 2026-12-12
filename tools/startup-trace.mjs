@@ -26,8 +26,9 @@ export async function traceStartup(page) {
     const done = new Promise(resolve=>session.once('Tracing.tracingComplete',resolve));
     await session.send('Tracing.end');
     const {dataLossOccurred} = await done;
-    writeFileSync('evidence/startup.json.gz',gzipSync(JSON.stringify({traceEvents:events,frames})));
+    writeFileSync(process.env.TOKYO_SYNC_PROBE ? 'evidence/sync.json.gz' : 'evidence/startup.json.gz',gzipSync(JSON.stringify({traceEvents:events,frames})));
     const threads = new Map(events.filter(e=>e.name==='thread_name').map(e=>[e.tid,e.args.name]));
+    const ms = us=>Math.round(us/100)/10;
     const origin = events.find(e=>e.name==='frame-0').ts - frames[0].start*1000;
     console.log('TIMELINE',JSON.stringify(spansOfInterest()));
     function spansOfInterest(){
@@ -36,7 +37,6 @@ export async function traceStartup(page) {
     }
     const marks = events.filter(e=>e.cat==='blink.user_timing');
     const spans = events.filter(e=>e.ph==='X' && e.dur);
-    const ms = us=>Math.round(us/100)/10;
     const longest = (a,b)=>{
       const byName = new Map();
       for (const e of spans) {

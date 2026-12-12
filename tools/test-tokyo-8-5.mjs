@@ -2,6 +2,8 @@ import {traceStartup} from './startup-trace.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
+// Diagnostic control only. Drain queued GPU work every second frame in a fresh browser.
+const probe = process.env.TOKYO_SYNC_PROBE === '1';
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
   args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader']
@@ -12,7 +14,8 @@ try {
   const page = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
   page.on('pageerror', e => report.errors.push(e.message));
   page.on('console', m => { if(m.type()==='error') report.errors.push(m.text()); });
-  await page.addInitScript(() => {
+  await page.addInitScript(sync => {
+    const pixel = new Uint8Array(4);
     // Count actual submissions from this prototype's two passes.
     const proto = WebGLRenderingContext.prototype;
     const {drawArrays, drawElements, bufferData} = proto;
@@ -47,7 +50,9 @@ try {
       if(mode!==this.TRIANGLES) throw Error('Unexpected indexed primitive');
       current.drawCalls++;
       current.triangles+=count/3;
-      return drawElements.call(this,mode,count,type,offset);
+      drawElements.call(this,mode,count,type,offset);
+      if(sync && audit.frames.length%2===1)
+        this.readPixels(0,0,1,1,this.RGBA,this.UNSIGNED_BYTE,pixel);
     };
     proto.drawArrays = function(mode,start,count) {
       current.drawCalls++;
@@ -56,7 +61,7 @@ try {
       else throw Error('Unexpected primitive');
       return drawArrays.call(this,mode,start,count);
     };
-  });
+  },probe);
   const stopTrace = await traceStartup(page);
   const response = await page.goto('http://127.0.0.1:8765/tokyo-phase8-4.html');
   report.localStatus=response.status();
@@ -86,6 +91,7 @@ try {
     },start);
     report.samples.push({target:p,...stats});
     if(p===0) await stopTrace();
+    if(probe) break;
     await page.screenshot({path:'evidence/scroll-'+p+'.png'});
   }
   Object.assign(report,await page.evaluate(()=>{
@@ -99,11 +105,19 @@ try {
       f.drawCalls!==report.geometry.drawCalls || f.triangles>1800000 || f.drawCalls>250 || f.points>200000) ||
     report.samples.some(s=>s.failed||s.lost||!s.intervals||Math.abs(s.progress-s.target)>.05))
     report.errors.push('Render, camera or budget check failed');
-  try{const r=await page.request.get('https://hiro2821.github.io/japan-city-collection/tokyo-phase8-4.html',{timeout:15000});report.publicStatus=r.status();report.publicMatches=(await r.text()).trim()===fs.readFileSync('tokyo-phase8-4.html','utf8').trim()}catch(e){report.publicError=String(e)}
+  if(!probe) try{const r=await page.request.get('https://hiro2821.github.io/japan-city-collection/tokyo-phase8-4.html',{timeout:15000});report.publicStatus=r.status();report.publicMatches=(await r.text()).trim()===fs.readFileSync('tokyo-phase8-4.html','utf8').trim()}catch(e){report.publicError=String(e)}
 } catch(e) { report.errors.push(String(e)); }
 finally {
   await browser.close();
-  fs.writeFileSync('evidence/report.json',JSON.stringify(report,null,2));
+  fs.writeFileSync(probe?'evidence/sync-report.json':'evidence/report.json',JSON.stringify(report,null,2));
   console.log(JSON.stringify(report));
 }
-if(report.errors.length||report.samples.length!==5) process.exitCode=1;
+if(report.errors.length||report.samples.length!==(probe?1:5)) process.exitCode=1;
+
+else if(!probe) {
+  console.log('SYNC CONTROL');
+  const {execFileSync} = await import('node:child_process');
+  execFileSync(process.execPath,[process.argv[1]],{
+    stdio:'inherit',env:{...process.env,TOKYO_SYNC_PROBE:'1'}
+  });
+}
