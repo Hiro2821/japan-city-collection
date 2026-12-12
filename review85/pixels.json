@@ -1,0 +1,164 @@
+[
+  {
+    "city": "sapporo",
+    "p": 0,
+    "width": 372,
+    "height": 806,
+    "before": "253c22fe03490982fa074657dd86381b51237e053d56ed83922e7a0e7c19974c",
+    "after": "253c22fe03490982fa074657dd86381b51237e053d56ed83922e7a0e7c19974c",
+    "diff": 0
+  },
+  {
+    "city": "sapporo",
+    "p": 0.5,
+    "width": 372,
+    "height": 806,
+    "before": "a96834cf9e2dbc7a8c280a8ae2b1a86b6f09b654cc393ec66554ba575c7581e9",
+    "after": "a96834cf9e2dbc7a8c280a8ae2b1a86b6f09b654cc393ec66554ba575c7581e9",
+    "diff": 0
+  },
+  {
+    "city": "sapporo",
+    "p": 1,
+    "width": 372,
+    "height": 806,
+    "before": "dd628f969fbf54580334531c633e21b2824e9b6e5e91a66c7bee09d8e41c5696",
+    "after": "dd628f969fbf54580334531c633e21b2824e9b6e5e91a66c7bee09d8e41c5696",
+    "diff": 0
+  },
+  {
+    "city": "sendai",
+    "p": 0,
+    "width": 372,
+    "height": 806,
+    "before": "50c5d86b9aea86433164a3f0947641a560dfc65d8f4b44ce7a4429a4009f64f0",
+    "after": "50c5d86b9aea86433164a3f0947641a560dfc65d8f4b44ce7a4429a4009f64f0",
+    "diff": 0
+  },
+  {
+    "city": "sendai",
+    "p": 0.5,
+    "width": 372,
+    "height": 806,
+    "before": "4c1943b6621a2827f89764b3869f658e65eb79fb4606c5ecae42ea58e641f005",
+    "after": "4c1943b6621a2827f89764b3869f658e65eb79fb4606c5ecae42ea58e641f005",
+    "diff": 0
+  },
+  {
+    "city": "sendai",
+    "p": 1,
+    "width": 372,
+    "height": 806,
+    "before": "ac44155b247dfd5571d3e52ed6a4dbdc3d041c43f0afbf81690401ea95d3cc3c",
+    "after": "ac44155b247dfd5571d3e52ed6a4dbdc3d041c43f0afbf81690401ea95d3cc3c",
+    "diff": 0
+  },
+  {
+    "city": "tokyo",
+    "p": 0,
+    "width": 372,
+    "height": 806,
+    "before": "a0a2c9050b40ae08eecef14799979bf3aeded545c5ddfb43290530cd21787169",
+    "after": "a0a2c9050b40ae08eecef14799979bf3aeded545c5ddfb43290530cd21787169",
+    "diff": 0
+  },
+  {
+    "city": "tokyo",
+    "p": 0.5,
+    "width": 372,
+    "height": 806,
+    "before": "98326fbfd52455fd1db0c35aeb4145344eb79f1c942432b94006dabcfb34aa48",
+    "after": "98326fbfd52455fd1db0c35aeb4145344eb79f1c942432b94006dabcfb34aa48",
+    "diff": 0
+  },
+  {
+    "city": "tokyo",
+    "p": 1,
+    "width": 372,
+    "height": 806,
+    "before": "60654d1331ea92f305881c46aeb43d0d881883c4ddd2f560059395b6e3497045",
+    "after": "60654d1331ea92f305881c46aeb43d0d881883c4ddd2f560059395b6e3497045",
+    "diff": 0
+  },
+  {
+    "city": "kyoto",
+    "p": 0,
+    "width": 372,
+    "height": 806,
+    "before": "f60168d04f02a692bb9282a85d2f9f2c0dbc00c01673fcbc3c0921bd91604db9",
+    "after": "f60168d04f02a692bb9282a85d2f9f2c0dbc00c01673fcbc3c0921bd91604db9",
+    "diff": 0
+  },
+  {
+    "city": "kyoto",
+    "p": 0.5,
+    "width": 372,
+    "height": 806,
+    "before": "0fd1aefa1cc8363d6ad9f472defc485a3e6193034071dfe146ae77046feaf3f7",
+    "after": "0fd1aefa1cc8363d6ad9f472defc485a3e6193034071dfe146ae77046feaf3f7",
+    "diff": 0
+  },
+  {
+    "city": "kyoto",
+    "p": 1,
+    "width": 372,
+    "height": 806,
+    "before": "7e8160432640a2231c453858d02d015c5c6164d0e41256b16fb140e057b4a614",
+    "after": "7e8160432640a2231c453858d02d015c5c6164d0e41256b16fb140e057b4a614",
+    "diff": 0
+  },
+  {
+    "city": "osaka",
+    "p": 0,
+    "width": 372,
+    "height": 806,
+    "before": "8d505e4f2b000571be4f10cc501d4b3b1b76b7a47a9a18bd5a6591f554131057",
+    "after": "8d505e4f2b000571be4f10cc501d4b3b1b76b7a47a9a18bd5a6591f554131057",
+    "diff": 0
+  },
+  {
+    "city": "osaka",
+    "p": 0.5,
+    "width": 372,
+    "height": 806,
+    "before": "3a36d0b0735098b082fd4ec0d39d6e8c6460351d9b8be6073f7b3fd6a5afe7e9",
+    "after": "3a36d0b0735098b082fd4ec0d39d6e8c6460351d9b8be6073f7b3fd6a5afe7e9",
+    "diff": 0
+  },
+  {
+    "city": "osaka",
+    "p": 1,
+    "width": 372,
+    "height": 806,
+    "before": "d47495d94deb01ea89ccd221c324e925f20f853c5903305107a60fc355171c47",
+    "after": "d47495d94deb01ea89ccd221c324e925f20f853c5903305107a60fc355171c47",
+    "diff": 0
+  },
+  {
+    "city": "kobe",
+    "p": 0,
+    "width": 372,
+    "height": 806,
+    "before": "83c8982245daa6c170b94ba8b90b6dd5c3b53f97accb17c55a9c44cc6d906598",
+    "after": "83c8982245daa6c170b94ba8b90b6dd5c3b53f97accb17c55a9c44cc6d906598",
+    "diff": 0
+  },
+  {
+    "city": "kobe",
+    "p": 0.5,
+    "width": 372,
+    "height": 806,
+    "before": "6d62479ddb29452eadf72fcdca6ac2ea73cd0f2a9900ab1ac807f71e3c04f1f8",
+    "after": "6d62479ddb29452eadf72fcdca6ac2ea73cd0f2a9900ab1ac807f71e3c04f1f8",
+    "diff": 0
+  },
+  {
+    "city": "kobe",
+    "p": 1,
+    "width": 372,
+    "height": 806,
+    "before": "b4d1de898512ae2c1b21f81cb42f22ae372f3aceaea5ab15728c8a5f7e197000",
+    "after": "b4d1de898512ae2c1b21f81cb42f22ae372f3aceaea5ab15728c8a5f7e197000",
+    "diff": 0
+  }
+]

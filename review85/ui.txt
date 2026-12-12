@@ -1,0 +1,41 @@
+OK  landscape: 都市指定なし → 選択画面（シーン未構築）
+OK  landscape: カード 6 枚（札幌・仙台・東京・京都・大阪・神戸）
+OK  landscape: 仙台開始・URL更新・scrollY=0
+OK  landscape: 札幌へ切替・scrollY=0・キャプション入れ替え
+OK  landscape: 札幌フィナーレ「Next — SENDAI」
+OK  landscape: 途中では案内なし
+OK  landscape: 案内タップで仙台へ・p=0
+OK  landscape: 仙台フィナーレ「Next — TOKYO」
+OK  landscape: 案内タップで東京へ・p=0・キャプション入れ替え
+OK  landscape: 東京フィナーレ「Next — KYOTO」
+OK  landscape: 案内タップで京都へ・p=0・キャプション入れ替え
+OK  landscape: 京都フィナーレ「Next — OSAKA」
+OK  landscape: 案内タップで大阪へ・p=0・キャプション入れ替え
+OK  landscape: 大阪フィナーレ「Next — KOBE」
+OK  landscape: 案内タップで神戸へ・p=0・キャプション入れ替え
+OK  landscape: 神戸で締め表示
+OK  landscape: 締めから選択画面へ
+OK  landscape: 直リンクは選択画面なし・tier/debug 有効
+OK  landscape: 切替後も tier/debug 保持・debug パネル重複なし
+OK  landscape: コンソールエラーなし
+OK  portrait: 都市指定なし → 選択画面（シーン未構築）
+OK  portrait: カード 6 枚（札幌・仙台・東京・京都・大阪・神戸）
+OK  portrait: 仙台開始・URL更新・scrollY=0
+OK  portrait: 札幌へ切替・scrollY=0・キャプション入れ替え
+OK  portrait: 札幌フィナーレ「Next — SENDAI」
+OK  portrait: 途中では案内なし
+OK  portrait: 案内タップで仙台へ・p=0
+OK  portrait: 仙台フィナーレ「Next — TOKYO」
+OK  portrait: 案内タップで東京へ・p=0・キャプション入れ替え
+OK  portrait: 東京フィナーレ「Next — KYOTO」
+OK  portrait: 案内タップで京都へ・p=0・キャプション入れ替え
+OK  portrait: 京都フィナーレ「Next — OSAKA」
+OK  portrait: 案内タップで大阪へ・p=0・キャプション入れ替え
+OK  portrait: 大阪フィナーレ「Next — KOBE」
+OK  portrait: 案内タップで神戸へ・p=0・キャプション入れ替え
+OK  portrait: 神戸で締め表示
+OK  portrait: 締めから選択画面へ
+OK  portrait: 直リンクは選択画面なし・tier/debug 有効
+OK  portrait: 切替後も tier/debug 保持・debug パネル重複なし
+OK  portrait: コンソールエラーなし
+OK  404 なし
