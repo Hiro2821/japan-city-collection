@@ -1,0 +1,238 @@
+{
+  "browser": "156.0.8078.79",
+  "url": "http://127.0.0.1:8765/tokyo-phase8-4.html?fixed",
+  "errors": [],
+  "samples": [
+    {
+      "target": 0,
+      "stalls": 9,
+      "low": 4.997501249375315,
+      "fps": 10.64565923244797,
+      "quality": 1,
+      "frames": 37,
+      "width": 390,
+      "height": 844,
+      "lost": false,
+      "failed": false,
+      "progress": 0,
+      "intervals": 36,
+      "measuredFps": 11.077263915812795,
+      "medianMs": 83.30000000000018,
+      "p95Ms": 200,
+      "maxMs": 200.0999999999999
+    },
+    {
+      "target": 0.25,
+      "stalls": 5,
+      "low": 6.662225183211176,
+      "fps": 12.097164424658864,
+      "quality": 1,
+      "frames": 79,
+      "width": 390,
+      "height": 844,
+      "lost": false,
+      "failed": false,
+      "progress": 0.25,
+      "intervals": 35,
+      "measuredFps": 12.500446444515877,
+      "medianMs": 83.30000000000018,
+      "p95Ms": 133.30000000000018,
+      "maxMs": 150.10000000000036
+    },
+    {
+      "target": 0.5,
+      "stalls": 7,
+      "low": 5.452562704471058,
+      "fps": 12.892988197956955,
+      "quality": 1,
+      "frames": 118,
+      "width": 390,
+      "height": 844,
+      "lost": false,
+      "failed": false,
+      "progress": 0.5,
+      "intervals": 33,
+      "measuredFps": 11.512297226582941,
+      "medianMs": 83.30000000000109,
+      "p95Ms": 183.30000000000018,
+      "maxMs": 183.40000000000146
+    },
+    {
+      "target": 0.75,
+      "stalls": 7,
+      "low": 5.452562704471112,
+      "fps": 10.731707317073171,
+      "quality": 1,
+      "frames": 158,
+      "width": 390,
+      "height": 844,
+      "lost": false,
+      "failed": false,
+      "progress": 0.75,
+      "intervals": 34,
+      "measuredFps": 11.591435974362469,
+      "medianMs": 83.39999999999964,
+      "p95Ms": 166.70000000000073,
+      "maxMs": 183.39999999999964
+    },
+    {
+      "target": 1,
+      "stalls": 4,
+      "low": 6.662225183211176,
+      "fps": 14.877262583684589,
+      "quality": 1,
+      "frames": 205,
+      "width": 390,
+      "height": 844,
+      "lost": false,
+      "failed": false,
+      "progress": 1,
+      "intervals": 42,
+      "measuredFps": 14.483757500517271,
+      "medianMs": 66.60000000000218,
+      "p95Ms": 116.70000000000073,
+      "maxMs": 150.10000000000036
+    }
+  ],
+  "localStatus": 200,
+  "geometry": {
+    "triangles": 90973,
+    "drawCalls": 2,
+    "buildings": 1146,
+    "windows": 25951,
+    "members": 650,
+    "roads": 23,
+    "trees": 86,
+    "farBuildings": 948,
+    "indexed": true,
+    "bufferBytes": 6219920
+  },
+  "camera": {
+    "minY": 205,
+    "minZ": 429.78630529023997,
+    "southTop": 105.5570068359375,
+    "clearance": 79.78630529023997
+  },
+  "startup": [
+    {
+      "ms": 451.6,
+      "wall": 622.5,
+      "triangles": 90973,
+      "drawCalls": 2,
+      "points": 0
+    },
+    {
+      "ms": 618.3,
+      "wall": 627.3999999999651,
+      "triangles": 90973,
+      "drawCalls": 2,
+      "points": 0
+    },
+    {
+      "ms": 634.9,
+      "wall": 637.7999999999884,
+      "triangles": 90973,
+      "drawCalls": 2,
+      "points": 0
+    },
+    {
+      "ms": 818.3,
+      "wall": 819.7999999999884,
+      "triangles": 90973,
+      "drawCalls": 2,
+      "points": 0
+    },
+    {
+      "ms": 884.9,
+      "wall": 893.6999999999534,
+      "triangles": 90973,
+      "drawCalls": 2,
+      "points": 0
+    },
+    {
+      "ms": 1001.5,
+      "wall": 1016.1999999999534,
+      "triangles": 90973,
+      "drawCalls": 2,
+      "points": 0
+    },
+    {
+      "ms": 1201.6,
+      "wall": 1212.899999999965,
+      "triangles": 90973,
+      "drawCalls": 2,
+      "points": 0
+    },
+    {
+      "ms": 1401.5,
+      "wall": 1405.2999999999884,
+      "triangles": 90973,
+      "drawCalls": 2,
+      "points": 0
+    },
+    {
+      "ms": 1484.9,
+      "wall": 1496.5999999999767,
+      "triangles": 90973,
+      "drawCalls": 2,
+      "points": 0
+    },
+    {
+      "ms": 1534.9,
+      "wall": 1550.5,
+      "triangles": 90973,
+      "drawCalls": 2,
+      "points": 0
+    },
+    {
+      "ms": 1618.2,
+      "wall": 1624.899999999965,
+      "triangles": 90973,
+      "drawCalls": 2,
+      "points": 0
+    },
+    {
+      "ms": 1701.6,
+      "wall": 1713.5999999999767,
+      "triangles": 90973,
+      "drawCalls": 2,
+      "points": 0
+    }
+  ],
+  "diagnostics": {
+    "loadMs": 627.5,
+    "startupMaxMs": 200.1,
+    "startupStalls": 9,
+    "samples": 173,
+    "avgFPS": 12.51,
+    "low1FPS": 5.22,
+    "stallsOver100ms": 31,
+    "buffer": [
+      390,
+      844
+    ],
+    "css": [
+      390,
+      844
+    ],
+    "ratio": [
+      1,
+      1
+    ],
+    "lost": false,
+    "failed": false
+  },
+  "first": {
+    "ms": 451.6,
+    "wall": 622.5,
+    "triangles": 90973,
+    "drawCalls": 2,
+    "points": 0
+  },
+  "steadyPeak": {
+    "triangles": 90973,
+    "drawCalls": 2,
+    "points": 0
+  },
+  "glError": 0
+}
