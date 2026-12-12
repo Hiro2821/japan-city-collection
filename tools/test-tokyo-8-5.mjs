@@ -35,9 +35,13 @@ try {
     let current;
     const raf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = callback => raf(ms => {
-      current={ms, triangles:0, drawCalls:0, points:0};
+      current={ms,start:performance.now(), triangles:0, drawCalls:0, points:0};
       callback(ms);
-      if(current.drawCalls) audit.frames.push(current);
+      current.end=performance.now();
+      if(current.drawCalls) {
+        performance.mark("frame-"+audit.frames.length,{startTime:current.start});
+        audit.frames.push(current);
+      }
     });
     proto.drawElements = function(mode,count,type,offset) {
       if(mode!==this.TRIANGLES) throw Error('Unexpected indexed primitive');
@@ -85,9 +89,10 @@ try {
     await page.screenshot({path:'evidence/scroll-'+p+'.png'});
   }
   Object.assign(report,await page.evaluate(()=>{
+    const diagnostics=window.metrics();
     const [first,...rest]=audit.frames;
     const peak=Object.fromEntries(['triangles','drawCalls','points'].map(k=>[k,Math.max(...rest.map(f=>f[k]))]));
-    return {first,steadyPeak:peak,glError:document.querySelector('canvas').getContext('webgl').getError()};
+    return {diagnostics,first,steadyPeak:peak,glError:document.querySelector('canvas').getContext('webgl').getError()};
   }));
   if(report.localStatus!==200 || report.glError || !(report.camera.clearance>4) ||
     [report.first,report.steadyPeak].some(f=>f.triangles!==report.geometry.triangles ||

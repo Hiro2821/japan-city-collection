@@ -20,15 +20,6 @@ export async function traceStartup(page) {
         return result;
       };
     }
-    const raf = requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = cb => raf(ms => {
-      const i = window.audit.frames.length;
-      performance.mark('frame-'+i);
-      const start = performance.now();
-      cb(ms);
-      const frame = window.audit.frames[i];
-      if (frame) Object.assign(frame,{start,end:performance.now()});
-    });
   });
   return async () => {
     const frames = await page.evaluate(()=>audit.frames);
@@ -37,6 +28,12 @@ export async function traceStartup(page) {
     const {dataLossOccurred} = await done;
     writeFileSync('evidence/startup.json.gz',gzipSync(JSON.stringify({traceEvents:events,frames})));
     const threads = new Map(events.filter(e=>e.name==='thread_name').map(e=>[e.tid,e.args.name]));
+    const origin = events.find(e=>e.name==='frame-0').ts - frames[0].start*1000;
+    console.log('TIMELINE',JSON.stringify(spansOfInterest()));
+    function spansOfInterest(){
+      return events.filter(e=>e.ph==='X' && (e.dur>100000 || (/GC/.test(e.name)&&e.dur>5000)))
+        .map(e=>[threads.get(e.tid),e.name,ms(e.ts-origin),ms(e.dur),ms(e.tdur),e.args?.src_func]).slice(0,60);
+    }
     const marks = events.filter(e=>e.cat==='blink.user_timing');
     const spans = events.filter(e=>e.ph==='X' && e.dur);
     const ms = us=>Math.round(us/100)/10;
@@ -53,8 +50,8 @@ export async function traceStartup(page) {
       init:marks.filter(e=>/begin|end/.test(e.name)).slice(0,24).map(e=>[e.name,ms(e.ts-marks[0].ts)])}));
     for(let i=1;i<frames.length;i++){
       if(frames[i].ms-frames[i-1].ms<200) continue;
-      const time = j=>marks.find(e=>e.name==='frame-'+j)?.ts;
-      console.log('GAP',i,frames.slice(i-1,i+1),JSON.stringify(longest(time(i-1),time(i))));
+      const time = j=>origin+frames[j].start*1000;
+      console.log('GAP',i,JSON.stringify(frames.slice(i-2<0?0:i-2,i+2)),JSON.stringify(longest(time(i-1),time(i))));
     }
   };
 }
