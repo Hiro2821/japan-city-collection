@@ -1,0 +1,90 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+  args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader']
+});
+const report = {errors:[], samples:[]};
+fs.mkdirSync('evidence', {recursive:true});
+try {
+  const page = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+  page.on('pageerror', e => report.errors.push(e.message));
+  page.on('console', m => { if(m.type()==='error') report.errors.push(m.text()); });
+  await page.addInitScript(() => {
+    // Count actual submissions from this prototype's two drawArrays passes.
+    const proto = WebGLRenderingContext.prototype;
+    const {drawArrays, bufferData} = proto;
+    const audit = window.audit = {frames:[], southTop:-Infinity};
+    proto.bufferData = function(target, data, usage) {
+      // Bound all triangles that reach the southern camera corridor (z >= 350).
+      if(data instanceof Float32Array && data.length > 6) {
+        for(let i=0;i<data.length;i+=21) {
+          if(Math.max(data[i+2],data[i+9],data[i+16])>=350)
+            audit.southTop=Math.max(audit.southTop,data[i+1],data[i+8],data[i+15]);
+        }
+      }
+      return bufferData.call(this,target,data,usage);
+    };
+    let current;
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = callback => raf(ms => {
+      current={ms, triangles:0, drawCalls:0, points:0};
+      callback(ms);
+      if(current.drawCalls) audit.frames.push(current);
+    });
+    proto.drawArrays = function(mode,start,count) {
+      current.drawCalls++;
+      if(mode===this.TRIANGLES) current.triangles+=count/3;
+      else if(mode===this.POINTS) current.points+=count;
+      else throw Error('Unexpected primitive');
+      return drawArrays.call(this,mode,start,count);
+    };
+  });
+  const response = await page.goto('http://127.0.0.1:8765/tokyo-phase8-4.html');
+  report.localStatus=response.status();
+  await page.waitForFunction(()=>window.audit.frames.length>=2);
+  report.geometry=await page.evaluate(()=>window.prototypeStats);
+  report.camera=await page.evaluate(()=>{
+    let minY=Infinity,minZ=Infinity;
+    for(let i=0;i<=10000;i++){
+      const [[,y,z]]=camera(i/10000);
+      minY=Math.min(y,minY);
+      minZ=Math.min(z,minZ);
+    }
+    return {minY,minZ,southTop:audit.southTop,clearance:Math.min(minY-audit.southTop,minZ-350)};
+  });
+  for(const p of [0,.25,.5,.75,1]){
+    const start=await page.evaluate(p=>{
+      scrollTo(0,p*(document.documentElement.scrollHeight-innerHeight));
+      return audit.frames.length;
+    },p);
+    await page.waitForTimeout(3000);
+    const stats=await page.evaluate(start=>{
+      const frames=audit.frames.slice(start);
+      const dt=frames.slice(1).map((f,i)=>f.ms-frames[i].ms).sort((a,b)=>a-b);
+      const quantile=q=>dt[Math.ceil(q*dt.length)-1];
+      return {...performanceStats(), intervals:dt.length, measuredFps:1000*dt.length/dt.reduce((a,b)=>a+b,0),
+        medianMs:quantile(.5),p95Ms:quantile(.95),maxMs:dt.at(-1)};
+    },start);
+    report.samples.push({target:p,...stats});
+    await page.screenshot({path:'evidence/scroll-'+p+'.png'});
+  }
+  Object.assign(report,await page.evaluate(()=>{
+    const [first,...rest]=audit.frames;
+    const peak=Object.fromEntries(['triangles','drawCalls','points'].map(k=>[k,Math.max(...rest.map(f=>f[k]))]));
+    return {first,steadyPeak:peak,glError:document.querySelector('canvas').getContext('webgl').getError()};
+  }));
+  if(report.localStatus!==200 || report.glError || !(report.camera.clearance>4) ||
+    [report.first,report.steadyPeak].some(f=>f.triangles!==report.geometry.triangles ||
+      f.drawCalls!==report.geometry.drawCalls || f.triangles>1800000 || f.drawCalls>250 || f.points>200000) ||
+    report.samples.some(s=>s.failed||s.lost||!s.intervals||Math.abs(s.progress-s.target)>.05))
+    report.errors.push('Render, camera or budget check failed');
+  try{const r=await page.request.get('https://hiro2821.github.io/japan-city-collection/tokyo-phase8-4.html',{timeout:15000});report.publicStatus=r.status();report.publicMatches=(await r.text()).trim()===fs.readFileSync('tokyo-phase8-4.html','utf8').trim()}catch(e){report.publicError=String(e)}
+} catch(e) { report.errors.push(String(e)); }
+finally {
+  await browser.close();
+  fs.writeFileSync('evidence/report.json',JSON.stringify(report,null,2));
+  console.log(JSON.stringify(report));
+}
+if(report.errors.length||report.samples.length!==5) process.exitCode=1;
