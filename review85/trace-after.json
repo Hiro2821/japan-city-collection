@@ -1,0 +1,1302 @@
+{
+  "job": 150640356190,
+  "normal": {
+    "timeline": [
+      [
+        "CrRendererMain",
+        "RunTask",
+        22.5,
+        155.2,
+        48.3,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "ParseHTML",
+        22.5,
+        155.1,
+        48.2,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "EvaluateScript",
+        23.1,
+        154.6,
+        47.6,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "v8.run",
+        24.1,
+        153.6,
+        46.6,
+        null
+      ]
+    ],
+    "trace": {
+      "dataLossOccurred": false,
+      "frames": [
+        {
+          "ms": 175.8,
+          "start": 181.89999999999418,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 182.79999999998836
+        },
+        {
+          "ms": 192.5,
+          "start": 198,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 198.19999999998254
+        },
+        {
+          "ms": 292.5,
+          "start": 292.79999999998836,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 293
+        },
+        {
+          "ms": 392.5,
+          "start": 392.69999999998254,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 392.79999999998836
+        },
+        {
+          "ms": 442.4,
+          "start": 442.69999999998254,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 442.8999999999942
+        },
+        {
+          "ms": 492.4,
+          "start": 492.69999999998254,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 492.8999999999942
+        },
+        {
+          "ms": 525.8,
+          "start": 526.1000000000058,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 526.1999999999825
+        },
+        {
+          "ms": 575.8,
+          "start": 576.5,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 576.6999999999825
+        },
+        {
+          "ms": 625.8,
+          "start": 626,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 626.2999999999884
+        }
+      ],
+      "longest": [
+        [
+          "CrRendererMain/RunTask",
+          155.2
+        ],
+        [
+          "CrRendererMain/ParseHTML",
+          155.1
+        ],
+        [
+          "CrRendererMain/EvaluateScript",
+          154.6
+        ],
+        [
+          "CrRendererMain/v8.run",
+          153.6
+        ],
+        [
+          "CrRendererMain/Layout",
+          91.6
+        ],
+        [
+          "Compositor/RunTask",
+          50
+        ],
+        [
+          "Compositor/RasterImplementation::Finish",
+          50
+        ],
+        [
+          "Compositor/CommandBufferHelper::Finish",
+          49.9
+        ],
+        [
+          "Compositor/CommandBufferProxyImpl::WaitForGetOffset",
+          49.9
+        ],
+        [
+          "CrGpuMain/RunTask",
+          49.2
+        ],
+        [
+          "CrGpuMain/Scheduler::RunTask",
+          49.2
+        ],
+        [
+          "CrGpuMain/GpuChannel::ExecuteDeferredRequest",
+          49.2
+        ],
+        [
+          "CrGpuMain/GPUTask",
+          49.2
+        ],
+        [
+          "CrGpuMain/RendererCompositor",
+          49.2
+        ],
+        [
+          "CrGpuMain/CommandBuffer::Flush",
+          49.2
+        ],
+        [
+          "CrGpuMain/CommandBufferStub::OnAsyncFlush",
+          49.2
+        ],
+        [
+          "CrGpuMain/CommandBufferService:PutChanged",
+          49.2
+        ],
+        [
+          "CrGpuMain/RendererRasterWorker",
+          22.8
+        ],
+        [
+          "CrGpuMain/RasterDecoderImpl::DoEndRasterCHROMIUM",
+          22
+        ],
+        [
+          "CrGpuMain/RasterDecoderImpl::DoEndRasterCHROMIUM::Flush",
+          22
+        ],
+        [
+          "CrRendererMain/LocalWindowProxy::Initialize",
+          6.8
+        ],
+        [
+          "Chrome_IOThread/RunTask",
+          6.4
+        ],
+        [
+          "CrBrowserMain/RunTask",
+          4.7
+        ],
+        [
+          "ThreadPoolForegroundWorker/RasterTask",
+          4.2
+        ],
+        [
+          "ThreadPoolForegroundWorker/RasterImplementation::RasterCHROMIUM",
+          4.2
+        ]
+      ],
+      "init": [
+        [
+          "compileShader-begin",
+          28.6
+        ],
+        [
+          "compileShader-end",
+          28.7
+        ],
+        [
+          "compileShader-begin",
+          29.7
+        ],
+        [
+          "compileShader-end",
+          29.7
+        ],
+        [
+          "linkProgram-begin",
+          30.7
+        ],
+        [
+          "linkProgram-end",
+          30.7
+        ],
+        [
+          "getProgramParameter-begin",
+          30.7
+        ],
+        [
+          "getProgramParameter-end",
+          31
+        ],
+        [
+          "bufferData-begin",
+          69.4
+        ],
+        [
+          "bufferData-end",
+          70.3
+        ],
+        [
+          "bufferData-begin",
+          70.7
+        ],
+        [
+          "bufferData-end",
+          78.6
+        ],
+        [
+          "compileShader-begin",
+          78.7
+        ],
+        [
+          "compileShader-end",
+          78.7
+        ],
+        [
+          "compileShader-begin",
+          82.1
+        ],
+        [
+          "compileShader-end",
+          82.1
+        ],
+        [
+          "linkProgram-begin",
+          82.9
+        ],
+        [
+          "linkProgram-end",
+          82.9
+        ],
+        [
+          "getProgramParameter-begin",
+          82.9
+        ],
+        [
+          "getProgramParameter-end",
+          83.4
+        ],
+        [
+          "bufferData-begin",
+          83.4
+        ],
+        [
+          "bufferData-end",
+          83.5
+        ],
+        [
+          "drawArrays-begin",
+          182.2
+        ],
+        [
+          "drawArrays-end",
+          182.4
+        ]
+      ]
+    },
+    "report": {
+      "errors": [],
+      "samples": [
+        {
+          "target": 0,
+          "fps": 22.131836893280283,
+          "quality": 0.9,
+          "frames": 69,
+          "width": 390,
+          "height": 844,
+          "lost": false,
+          "failed": false,
+          "progress": 0,
+          "intervals": 66,
+          "measuredFps": 22.374398264289102,
+          "medianMs": 50,
+          "p95Ms": 50.10000000000002,
+          "maxMs": 100
+        },
+        {
+          "target": 0.25,
+          "fps": 22.92794770476609,
+          "quality": 0.7000000000000001,
+          "frames": 149,
+          "width": 390,
+          "height": 844,
+          "lost": false,
+          "failed": false,
+          "progress": 0.25,
+          "intervals": 69,
+          "measuredFps": 23.129525341914725,
+          "medianMs": 49.900000000000546,
+          "p95Ms": 50.100000000000364,
+          "maxMs": 50.100000000000364
+        },
+        {
+          "target": 0.5,
+          "fps": 22.624434389140262,
+          "quality": 0.6000000000000001,
+          "frames": 218,
+          "width": 390,
+          "height": 844,
+          "lost": false,
+          "failed": false,
+          "progress": 0.5,
+          "intervals": 66,
+          "measuredFps": 22.24844092364739,
+          "medianMs": 50,
+          "p95Ms": 50.100000000000364,
+          "maxMs": 50.100000000000364
+        },
+        {
+          "target": 0.75,
+          "fps": 17.3559456510959,
+          "quality": 0.55,
+          "frames": 272,
+          "width": 390,
+          "height": 844,
+          "lost": false,
+          "failed": false,
+          "progress": 0.75,
+          "intervals": 51,
+          "measuredFps": 17.28930774967794,
+          "medianMs": 50.100000000000364,
+          "p95Ms": 66.70000000000073,
+          "maxMs": 66.70000000000073
+        },
+        {
+          "target": 1,
+          "fps": 19.181585677749354,
+          "quality": 0.55,
+          "frames": 341,
+          "width": 390,
+          "height": 844,
+          "lost": false,
+          "failed": false,
+          "progress": 1,
+          "intervals": 66,
+          "measuredFps": 22.372881355932204,
+          "medianMs": 50,
+          "p95Ms": 50.100000000000364,
+          "maxMs": 66.80000000000109
+        }
+      ],
+      "localStatus": 200,
+      "geometry": {
+        "triangles": 90973,
+        "drawCalls": 2,
+        "buildings": 1146,
+        "windows": 25951,
+        "members": 650,
+        "roads": 23,
+        "trees": 86,
+        "farBuildings": 948,
+        "indexed": true,
+        "bufferBytes": 6219920
+      },
+      "camera": {
+        "minY": 205,
+        "minZ": 429.78630529023997,
+        "southTop": 105.5570068359375,
+        "clearance": 79.78630529023997
+      },
+      "diagnostics": {
+        "loadMs": 198.2,
+        "startupMaxMs": 100,
+        "startupStalls": 0,
+        "samples": 275,
+        "avgFPS": 20.89,
+        "low1FPS": 12.84,
+        "stallsOver100ms": 0,
+        "buffer": [
+          390,
+          844
+        ],
+        "css": [
+          390,
+          844
+        ],
+        "ratio": [
+          1,
+          1
+        ],
+        "lost": false,
+        "failed": false,
+        "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "first": {
+        "ms": 175.8,
+        "start": 181.89999999999418,
+        "triangles": 90973,
+        "drawCalls": 2,
+        "points": 0,
+        "end": 182.79999999998836
+      },
+      "steadyPeak": {
+        "triangles": 90973,
+        "drawCalls": 2,
+        "points": 0
+      },
+      "glError": 0,
+      "publicStatus": 200,
+      "publicMatches": false
+    }
+  },
+  "readback": {
+    "timeline": [
+      [
+        "CrRendererMain",
+        "RunTask",
+        131.3,
+        236.6,
+        5.4,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "FireAnimationFrame",
+        131.3,
+        236.1,
+        4.9,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "v8.callFunction",
+        131.3,
+        236.1,
+        4.9,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "FunctionCall",
+        131.4,
+        236.1,
+        4.9,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "GLES2::ReadPixels",
+        136,
+        231.3,
+        4.4,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "ImplementationBase::WaitForCmd",
+        136.2,
+        231.1,
+        4.4,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "CommandBufferHelper::Finish",
+        136.2,
+        231.1,
+        4.4,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "CommandBufferProxyImpl::WaitForGetOffset",
+        136.2,
+        231,
+        4.4,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "RunTask",
+        152.3,
+        214.8,
+        1.9,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "Scheduler::RunTask",
+        152.3,
+        214.7,
+        1.9,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "GpuChannel::ExecuteDeferredRequest",
+        152.3,
+        214.7,
+        1.9,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "GPUTask",
+        152.3,
+        214.7,
+        1.9,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "WebGL",
+        152.4,
+        214.7,
+        1.8,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "CommandBuffer::Flush",
+        152.4,
+        214.7,
+        1.8,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "CommandBufferStub::OnAsyncFlush",
+        152.4,
+        214.7,
+        1.8,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "CommandBufferService:PutChanged",
+        152.4,
+        214.6,
+        1.8,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "RunTask",
+        372.5,
+        125.3,
+        2.5,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "FireAnimationFrame",
+        372.5,
+        124.9,
+        2.2,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "v8.callFunction",
+        372.6,
+        124.9,
+        2.1,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "FunctionCall",
+        372.6,
+        124.9,
+        2.1,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "GLES2::ReadPixels",
+        372.8,
+        124.5,
+        1.7,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "ImplementationBase::WaitForCmd",
+        372.8,
+        124.5,
+        1.7,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "CommandBufferHelper::Finish",
+        372.8,
+        124.5,
+        1.7,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "CommandBufferProxyImpl::WaitForGetOffset",
+        372.8,
+        124.4,
+        1.7,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "RunTask",
+        375.8,
+        121,
+        0.3,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "Scheduler::RunTask",
+        375.8,
+        121,
+        0.3,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "GpuChannel::ExecuteDeferredRequest",
+        375.8,
+        121,
+        0.2,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "GPUTask",
+        375.8,
+        121,
+        0.2,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "WebGL",
+        375.8,
+        120.9,
+        0.2,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "CommandBuffer::Flush",
+        375.8,
+        120.9,
+        0.2,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "CommandBufferStub::OnAsyncFlush",
+        375.8,
+        120.9,
+        0.2,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "CommandBufferService:PutChanged",
+        375.8,
+        120.9,
+        0.2,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "V8.GC_HEAP_EXTERNAL_PROLOGUE",
+        520.5,
+        9.4,
+        0,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "RunTask",
+        538.5,
+        101.4,
+        2.3,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "FireAnimationFrame",
+        538.5,
+        101.2,
+        2,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "v8.callFunction",
+        538.5,
+        101.2,
+        2,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "FunctionCall",
+        538.5,
+        101.2,
+        2,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "GLES2::ReadPixels",
+        539,
+        100.5,
+        1.4,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "ImplementationBase::WaitForCmd",
+        539,
+        100.5,
+        1.4,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "CommandBufferHelper::Finish",
+        539,
+        100.5,
+        1.4,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "CommandBufferProxyImpl::WaitForGetOffset",
+        539,
+        100.5,
+        1.4,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "RunTask",
+        539.3,
+        100.1,
+        0.3,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "Scheduler::RunTask",
+        539.3,
+        100.1,
+        0.3,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "GpuChannel::ExecuteDeferredRequest",
+        539.3,
+        100.1,
+        0.3,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "GPUTask",
+        539.3,
+        100.1,
+        0.3,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "WebGL",
+        539.3,
+        100.1,
+        0.3,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "CommandBuffer::Flush",
+        539.3,
+        100.1,
+        0.3,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "CommandBufferStub::OnAsyncFlush",
+        539.3,
+        100.1,
+        0.3,
+        null
+      ],
+      [
+        "CrGpuMain",
+        "CommandBufferService:PutChanged",
+        539.3,
+        100.1,
+        0.2,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "RunTask",
+        652.7,
+        100.7,
+        2.2,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "FireAnimationFrame",
+        652.8,
+        100.5,
+        2,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "v8.callFunction",
+        652.8,
+        100.4,
+        1.9,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "FunctionCall",
+        652.8,
+        100.4,
+        1.9,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "GLES2::ReadPixels",
+        653,
+        100.1,
+        1.6,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "ImplementationBase::WaitForCmd",
+        653,
+        100.1,
+        1.6,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "CommandBufferHelper::Finish",
+        653,
+        100.1,
+        1.6,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "CommandBufferProxyImpl::WaitForGetOffset",
+        653,
+        100.1,
+        1.6,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "RunTask",
+        769.6,
+        102.1,
+        2.7,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "FireAnimationFrame",
+        769.6,
+        101.8,
+        2.5,
+        null
+      ],
+      [
+        "CrRendererMain",
+        "v8.callFunction",
+        769.7,
+        101.8,
+        2.4,
+        null
+      ]
+    ],
+    "trace": {
+      "dataLossOccurred": false,
+      "frames": [
+        {
+          "ms": 102.6,
+          "start": 103.29999999998836,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 104.29999999998836
+        },
+        {
+          "ms": 119.3,
+          "start": 131.39999999999418,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 367.5
+        },
+        {
+          "ms": 352.6,
+          "start": 368.8999999999942,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 369.19999999998254
+        },
+        {
+          "ms": 369.3,
+          "start": 372.69999999998254,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 497.5
+        },
+        {
+          "ms": 485.9,
+          "start": 498.8999999999942,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 499.29999999998836
+        },
+        {
+          "ms": 519.2,
+          "start": 538.7999999999884,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 639.6999999999825
+        },
+        {
+          "ms": 635.9,
+          "start": 640.6999999999825,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 640.8999999999942
+        },
+        {
+          "ms": 652.6,
+          "start": 652.8999999999942,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 753.1999999999825
+        },
+        {
+          "ms": 735.9,
+          "start": 754.2999999999884,
+          "triangles": 90973,
+          "drawCalls": 2,
+          "points": 0,
+          "end": 754.6000000000058
+        }
+      ],
+      "longest": [
+        [
+          "CrRendererMain/RunTask",
+          236.6
+        ],
+        [
+          "CrRendererMain/FireAnimationFrame",
+          236.1
+        ],
+        [
+          "CrRendererMain/v8.callFunction",
+          236.1
+        ],
+        [
+          "CrRendererMain/FunctionCall",
+          236.1
+        ],
+        [
+          "CrRendererMain/GLES2::ReadPixels",
+          231.3
+        ],
+        [
+          "CrRendererMain/ImplementationBase::WaitForCmd",
+          231.1
+        ],
+        [
+          "CrRendererMain/CommandBufferHelper::Finish",
+          231.1
+        ],
+        [
+          "CrRendererMain/CommandBufferProxyImpl::WaitForGetOffset",
+          231
+        ],
+        [
+          "CrGpuMain/RunTask",
+          214.8
+        ],
+        [
+          "CrGpuMain/Scheduler::RunTask",
+          214.7
+        ],
+        [
+          "CrGpuMain/GpuChannel::ExecuteDeferredRequest",
+          214.7
+        ],
+        [
+          "CrGpuMain/GPUTask",
+          214.7
+        ],
+        [
+          "CrGpuMain/WebGL",
+          214.7
+        ],
+        [
+          "CrGpuMain/CommandBuffer::Flush",
+          214.7
+        ],
+        [
+          "CrGpuMain/CommandBufferStub::OnAsyncFlush",
+          214.7
+        ],
+        [
+          "CrGpuMain/CommandBufferService:PutChanged",
+          214.6
+        ],
+        [
+          "CrRendererMain/ParseHTML",
+          78.4
+        ],
+        [
+          "CrRendererMain/EvaluateScript",
+          77.3
+        ],
+        [
+          "CrRendererMain/v8.run",
+          75.9
+        ],
+        [
+          "CrGpuMain/RendererRasterWorker",
+          34.2
+        ],
+        [
+          "CrGpuMain/RasterDecoderImpl::DoEndRasterCHROMIUM",
+          33.9
+        ],
+        [
+          "CrGpuMain/RasterDecoderImpl::DoEndRasterCHROMIUM::Flush",
+          33.9
+        ],
+        [
+          "CrRendererMain/Layout",
+          9.7
+        ],
+        [
+          "CrRendererMain/V8.GC_HEAP_EXTERNAL_PROLOGUE",
+          9.4
+        ],
+        [
+          "CrRendererMain/LocalWindowProxy::Initialize",
+          7.8
+        ]
+      ],
+      "init": [
+        [
+          "compileShader-begin",
+          31
+        ],
+        [
+          "compileShader-end",
+          31
+        ],
+        [
+          "compileShader-begin",
+          32.5
+        ],
+        [
+          "compileShader-end",
+          32.5
+        ],
+        [
+          "linkProgram-begin",
+          33.7
+        ],
+        [
+          "linkProgram-end",
+          33.7
+        ],
+        [
+          "getProgramParameter-begin",
+          33.7
+        ],
+        [
+          "getProgramParameter-end",
+          34
+        ],
+        [
+          "bufferData-begin",
+          71.4
+        ],
+        [
+          "bufferData-end",
+          72.3
+        ],
+        [
+          "bufferData-begin",
+          72.5
+        ],
+        [
+          "bufferData-end",
+          81.4
+        ],
+        [
+          "compileShader-begin",
+          81.6
+        ],
+        [
+          "compileShader-end",
+          81.6
+        ],
+        [
+          "compileShader-begin",
+          85.2
+        ],
+        [
+          "compileShader-end",
+          85.2
+        ],
+        [
+          "linkProgram-begin",
+          86.6
+        ],
+        [
+          "linkProgram-end",
+          86.6
+        ],
+        [
+          "getProgramParameter-begin",
+          86.7
+        ],
+        [
+          "getProgramParameter-end",
+          87.3
+        ],
+        [
+          "bufferData-begin",
+          87.3
+        ],
+        [
+          "bufferData-end",
+          87.4
+        ],
+        [
+          "drawArrays-begin",
+          103.7
+        ],
+        [
+          "drawArrays-end",
+          103.8
+        ]
+      ]
+    },
+    "gaps": [
+      "GAP 2 [{\"ms\":102.6,\"start\":103.29999999998836,\"triangles\":90973,\"drawCalls\":2,\"points\":0,\"end\":104.29999999998836},{\"ms\":119.3,\"start\":131.39999999999418,\"triangles\":90973,\"drawCalls\":2,\"points\":0,\"end\":367.5},{\"ms\":352.6,\"start\":368.8999999999942,\"triangles\":90973,\"drawCalls\":2,\"points\":0,\"end\":369.19999999998254},{\"ms\":369.3,\"start\":372.69999999998254,\"triangles\":90973,\"drawCalls\":2,\"points\":0,\"end\":497.5}] [[\"CrRendererMain/RunTask\",236.5],[\"CrRendererMain/FireAnimationFrame\",236.1],[\"CrRendererMain/v8.callFunction\",236],[\"CrRendererMain/FunctionCall\",236],[\"CrRendererMain/GLES2::ReadPixels\",231.3],[\"CrRendererMain/ImplementationBase::WaitForCmd\",231.1],[\"CrRendererMain/CommandBufferHelper::Finish\",231.1],[\"CrRendererMain/CommandBufferProxyImpl::WaitForGetOffset\",231],[\"CrGpuMain/RunTask\",214.8],[\"CrGpuMain/Scheduler::RunTask\",214.7],[\"CrGpuMain/GpuChannel::ExecuteDeferredRequest\",214.7],[\"CrGpuMain/GPUTask\",214.7],[\"CrGpuMain/CommandBuffer::Flush\",214.7],[\"CrGpuMain/WebGL\",214.7],[\"CrGpuMain/CommandBufferStub::OnAsyncFlush\",214.7],[\"CrGpuMain/CommandBufferService:PutChanged\",214.6],[\"CrGpuMain/RendererRasterWorker\",15.8],[\"CrGpuMain/RasterDecoderImpl::DoEndRasterCHROMIUM\",15.8],[\"CrGpuMain/RasterDecoderImpl::DoEndRasterCHROMIUM::Flush\",15.8],[\"CrGpuMain/SkiaOutputSurfaceImplOnGpu::FinishPaintCurrentFrame\",4],[\"CrRendererMain/EvaluateScript\",0.6]]"
+    ],
+    "report": {
+      "errors": [],
+      "samples": [
+        {
+          "target": 0,
+          "fps": 18.843878466901717,
+          "quality": 0.9,
+          "frames": 72,
+          "width": 390,
+          "height": 844,
+          "lost": false,
+          "failed": false,
+          "progress": 0,
+          "intervals": 65,
+          "measuredFps": 21.787952938021654,
+          "medianMs": 33.40000000000009,
+          "p95Ms": 83.39999999999964,
+          "maxMs": 100.09999999999991
+        }
+      ],
+      "localStatus": 200,
+      "geometry": {
+        "triangles": 90973,
+        "drawCalls": 2,
+        "buildings": 1146,
+        "windows": 25951,
+        "members": 650,
+        "roads": 23,
+        "trees": 86,
+        "farBuildings": 948,
+        "indexed": true,
+        "bufferBytes": 6219920
+      },
+      "camera": {
+        "minY": 205,
+        "minZ": 429.78630529023997,
+        "southTop": 105.5570068359375,
+        "clearance": 79.78630529023997
+      },
+      "diagnostics": {
+        "loadMs": 367.4,
+        "startupMaxMs": 233.3,
+        "startupStalls": 4,
+        "samples": 15,
+        "avgFPS": 20,
+        "low1FPS": 7.5,
+        "stallsOver100ms": 1,
+        "buffer": [
+          390,
+          844
+        ],
+        "css": [
+          390,
+          844
+        ],
+        "ratio": [
+          1,
+          1
+        ],
+        "lost": false,
+        "failed": false,
+        "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "first": {
+        "ms": 102.6,
+        "start": 103.29999999998836,
+        "triangles": 90973,
+        "drawCalls": 2,
+        "points": 0,
+        "end": 104.29999999998836
+      },
+      "steadyPeak": {
+        "triangles": 90973,
+        "drawCalls": 2,
+        "points": 0
+      },
+      "glError": 0
+    }
+  }
+}
