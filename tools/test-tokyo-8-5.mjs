@@ -1,3 +1,4 @@
+import {traceStartup} from './startup-trace.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
@@ -52,6 +53,7 @@ try {
       return drawArrays.call(this,mode,start,count);
     };
   });
+  const stopTrace = await traceStartup(page);
   const response = await page.goto('http://127.0.0.1:8765/tokyo-phase8-4.html');
   report.localStatus=response.status();
   await page.waitForFunction(()=>window.audit.frames.length>=2);
@@ -79,6 +81,7 @@ try {
         medianMs:quantile(.5),p95Ms:quantile(.95),maxMs:dt.at(-1)};
     },start);
     report.samples.push({target:p,...stats});
+    if(p===0) await stopTrace();
     await page.screenshot({path:'evidence/scroll-'+p+'.png'});
   }
   Object.assign(report,await page.evaluate(()=>{
