@@ -1,0 +1,119 @@
+[
+  {
+    "phase": "startup",
+    "ms": 416.7,
+    "start": 479.3999999999942,
+    "wallMs": 8.3,
+    "skips": 0,
+    "overlap": false,
+    "maxCallbackMs": 2.3
+  },
+  {
+    "phase": "startup",
+    "ms": 133.3,
+    "start": 487.6999999999971,
+    "wallMs": 133.1,
+    "skips": 0,
+    "overlap": false,
+    "maxCallbackMs": 0.4
+  },
+  {
+    "phase": "startup",
+    "ms": 333.3,
+    "start": 620.8000000000029,
+    "wallMs": 340.3,
+    "skips": 3,
+    "overlap": false,
+    "maxCallbackMs": 0.4
+  },
+  {
+    "phase": "steady",
+    "ms": 200.0,
+    "start": 3795.800000000003,
+    "wallMs": 199.8,
+    "skips": 1,
+    "overlap": false,
+    "maxCallbackMs": 0.3
+  },
+  {
+    "phase": "steady",
+    "ms": 116.7,
+    "start": 4096,
+    "wallMs": 101,
+    "skips": 1,
+    "overlap": true,
+    "maxCallbackMs": 0.2
+  },
+  {
+    "phase": "steady",
+    "ms": 100.1,
+    "start": 4356.399999999994,
+    "wallMs": 101.0,
+    "skips": 0,
+    "overlap": true,
+    "maxCallbackMs": 0.3
+  },
+  {
+    "phase": "steady",
+    "ms": 116.6,
+    "start": 6593.699999999997,
+    "wallMs": 102.5,
+    "skips": 1,
+    "overlap": false,
+    "maxCallbackMs": 0.5
+  },
+  {
+    "phase": "steady",
+    "ms": 150.0,
+    "start": 7503.899999999994,
+    "wallMs": 158.9,
+    "skips": 1,
+    "overlap": true,
+    "maxCallbackMs": 0.2
+  },
+  {
+    "phase": "steady",
+    "ms": 100.1,
+    "start": 8203.899999999994,
+    "wallMs": 92.2,
+    "skips": 1,
+    "overlap": false,
+    "maxCallbackMs": 0.4
+  },
+  {
+    "phase": "steady",
+    "ms": 133.2,
+    "start": 10869.699999999997,
+    "wallMs": 128.2,
+    "skips": 1,
+    "overlap": true,
+    "maxCallbackMs": 0.3
+  },
+  {
+    "phase": "steady",
+    "ms": 116.6,
+    "start": 14668.099999999991,
+    "wallMs": 124.4,
+    "skips": 0,
+    "overlap": false,
+    "maxCallbackMs": 0.3
+  },
+  {
+    "phase": "steady",
+    "ms": 116.6,
+    "start": 17260,
+    "wallMs": 116,
+    "skips": 0,
+    "overlap": false,
+    "maxCallbackMs": 0.2
+  },
+  {
+    "phase": "steady",
+    "ms": 116.7,
+    "start": 17463,
+    "wallMs": 118,
+    "skips": 1,
+    "overlap": true,
+    "maxCallbackMs": 0.3
+  }
+]

@@ -1,0 +1,209 @@
+[
+  {
+    "phase": "startup",
+    "ms": 433.3,
+    "start": 523.8000000000029,
+    "wallMs": 6.5,
+    "skips": 0,
+    "overlap": false,
+    "maxCallbackMs": 2.4
+  },
+  {
+    "phase": "startup",
+    "ms": 200,
+    "start": 530.3000000000029,
+    "wallMs": 188.1,
+    "skips": 2,
+    "overlap": false,
+    "maxCallbackMs": 0.3
+  },
+  {
+    "phase": "startup",
+    "ms": 183.3,
+    "start": 718.3999999999942,
+    "wallMs": 192.9,
+    "skips": 0,
+    "overlap": false,
+    "maxCallbackMs": 0.6
+  },
+  {
+    "phase": "startup",
+    "ms": 100.1,
+    "start": 1711.6000000000058,
+    "wallMs": 89.4,
+    "skips": 0,
+    "overlap": false,
+    "maxCallbackMs": 0.4
+  },
+  {
+    "phase": "startup",
+    "ms": 183.3,
+    "start": 2247.100000000006,
+    "wallMs": 183.9,
+    "skips": 1,
+    "overlap": false,
+    "maxCallbackMs": 0.2
+  },
+  {
+    "phase": "startup",
+    "ms": 100.1,
+    "start": 3541.800000000003,
+    "wallMs": 110.4,
+    "skips": 0,
+    "overlap": false,
+    "maxCallbackMs": 0.2
+  },
+  {
+    "phase": "steady",
+    "ms": 116.6,
+    "start": 3652.199999999997,
+    "wallMs": 101.5,
+    "skips": 1,
+    "overlap": false,
+    "maxCallbackMs": 0.2
+  },
+  {
+    "phase": "steady",
+    "ms": 133.4,
+    "start": 3753.699999999997,
+    "wallMs": 154.5,
+    "skips": 0,
+    "overlap": false,
+    "maxCallbackMs": 0.2
+  },
+  {
+    "phase": "steady",
+    "ms": 133.2,
+    "start": 3908.199999999997,
+    "wallMs": 115.8,
+    "skips": 1,
+    "overlap": false,
+    "maxCallbackMs": 0.3
+  },
+  {
+    "phase": "steady",
+    "ms": 200.1,
+    "start": 4024,
+    "wallMs": 199.7,
+    "skips": 0,
+    "overlap": false,
+    "maxCallbackMs": 0.4
+  },
+  {
+    "phase": "steady",
+    "ms": 116.6,
+    "start": 4223.699999999997,
+    "wallMs": 119.1,
+    "skips": 1,
+    "overlap": true,
+    "maxCallbackMs": 4.7
+  },
+  {
+    "phase": "steady",
+    "ms": 183.2,
+    "start": 4420.899999999994,
+    "wallMs": 177.1,
+    "skips": 1,
+    "overlap": true,
+    "maxCallbackMs": 0.3
+  },
+  {
+    "phase": "steady",
+    "ms": 149.9,
+    "start": 5232.899999999994,
+    "wallMs": 165.4,
+    "skips": 0,
+    "overlap": false,
+    "maxCallbackMs": 0.2
+  },
+  {
+    "phase": "steady",
+    "ms": 100.1,
+    "start": 5530.699999999997,
+    "wallMs": 85.9,
+    "skips": 1,
+    "overlap": false,
+    "maxCallbackMs": 0.4
+  },
+  {
+    "phase": "steady",
+    "ms": 183.3,
+    "start": 6541.600000000006,
+    "wallMs": 184.8,
+    "skips": 0,
+    "overlap": false,
+    "maxCallbackMs": 0.4
+  },
+  {
+    "phase": "steady",
+    "ms": 116.7,
+    "start": 7228.199999999997,
+    "wallMs": 104.6,
+    "skips": 0,
+    "overlap": false,
+    "maxCallbackMs": 0.4
+  },
+  {
+    "phase": "steady",
+    "ms": 100.1,
+    "start": 7614,
+    "wallMs": 85.8,
+    "skips": 1,
+    "overlap": false,
+    "maxCallbackMs": 0.2
+  },
+  {
+    "phase": "steady",
+    "ms": 133.4,
+    "start": 7800.600000000006,
+    "wallMs": 134.3,
+    "skips": 1,
+    "overlap": true,
+    "maxCallbackMs": 0.5
+  },
+  {
+    "phase": "steady",
+    "ms": 100.1,
+    "start": 8727.699999999997,
+    "wallMs": 94.0,
+    "skips": 1,
+    "overlap": false,
+    "maxCallbackMs": 0.4
+  },
+  {
+    "phase": "steady",
+    "ms": 100.1,
+    "start": 9330.199999999997,
+    "wallMs": 86.2,
+    "skips": 1,
+    "overlap": false,
+    "maxCallbackMs": 0.3
+  },
+  {
+    "phase": "steady",
+    "ms": 116.7,
+    "start": 9591.199999999997,
+    "wallMs": 116.0,
+    "skips": 0,
+    "overlap": false,
+    "maxCallbackMs": 0.4
+  },
+  {
+    "phase": "steady",
+    "ms": 133.4,
+    "start": 10212.199999999997,
+    "wallMs": 124.1,
+    "skips": 0,
+    "overlap": false,
+    "maxCallbackMs": 0.3
+  },
+  {
+    "phase": "steady",
+    "ms": 100.1,
+    "start": 11217.399999999994,
+    "wallMs": 98.4,
+    "skips": 0,
+    "overlap": true,
+    "maxCallbackMs": 0.3
+  }
+]
