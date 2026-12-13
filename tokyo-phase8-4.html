@@ -204,7 +204,7 @@ copy.onclick=async()=>{
   setTimeout(()=>copy.textContent='結果をコピー',2000);
 };
 function schedule(){if(!raf&&!lost&&!failed&&!document.hidden)raf=requestAnimationFrame(draw)}document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);raf=0;last=0;elapsed=0;samples=0;if(!document.hidden)schedule()});
-const shots=[[[440,260,470],[0,135,0]],[[280,205,430],[-15,150,-25]],[[-330,260,490],[-35,115,-100]],[[-660,470,650],[10,95,-200]],[[780,330,720],[25,155,-70]]];function camera(p){let q=p*(shots.length-1),i=Math.min(shots.length-2,Math.floor(q)),u=q-i;function interp(k){return shots[i][k].map((a,j)=>{let b=shots[i+1][k][j],m=(b-shots[Math.max(0,i-1)][k][j])*.5,n=(shots[Math.min(shots.length-1,i+2)][k][j]-a)*.5;return (2*u*u*u-3*u*u+1)*a+(u*u*u-2*u*u+u)*m+(-2*u*u*u+3*u*u)*b+(u*u*u-u*u)*n})}return [interp(0),interp(1)]}
+const shots=[[[440,260,470],[0,135,0]],[[280,205,430],[-15,150,-25]],[[-330,260,490],[-35,115,-100]],[[-660,470,650],[10,95,-200]],[[780,330,720],[25,115,-70]]];function camera(p){let q=p*(shots.length-1),i=Math.min(shots.length-2,Math.floor(q)),u=q-i;function interp(k){return shots[i][k].map((a,j)=>{let b=shots[i+1][k][j],m=(b-shots[Math.max(0,i-1)][k][j])*.5,n=(shots[Math.min(shots.length-1,i+2)][k][j]-a)*.5;return (2*u*u*u-3*u*u+1)*a+(u*u*u-2*u*u+u)*m+(-2*u*u*u+3*u*u)*b+(u*u*u-u*u)*n})}return [interp(0),interp(1)]}
 // Avoid building a large command backlog before the compositor's first sync.
 // Poll without blocking. Keep the last submitted timestamp for motion and metrics.
 const pending=[];
