@@ -73,7 +73,9 @@ function facade(x,z,w,d,h,k,kind,near){
  let occupied=rand()<.8;
  for(let u=1.4;u<len-2;u+=bay){
  let lit=occupied&&rand()<occupancy, warm=rand()<.72;
- let col=lit?(warm?[.62,.48,.31]:[.32,.46,.57]):glass;
+ // Phase 8.8: deterministic facade bay contrast, without extra geometry or RNG calls.
+ let bayTone=near&&kind!==1&&Math.hypot(x,z)<420?((Math.floor(u/bay)%3===0)?.84:1.06):1;
+ let col=lit?(warm?[.62,.48,.31]:[.32,.46,.57]):glass.map(q=>q*bayTone);
  let ww=Math.min(bay*(kind===1?.52:.82),len-u-.4),hh=floor*(kind===1?.55:.78);
  let emission=lit?.48+rand()*.5:0;let upper=shape&&y>=split;if((!shape||upper||y+hh<split)&&(lit||Math.hypot(x,z)<420)){quad(point(u,y,upper),point(u+ww,y,upper),point(u+ww,y+hh,upper),point(u,y+hh,upper),col,emission);windows++;}
  }
