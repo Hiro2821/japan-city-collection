@@ -81,6 +81,15 @@ function facade(x,z,w,d,h,k,kind,near){
  }
  }
  if(near){
+ // Phase 8.7: low-profile parapets and rooftop ventilation, deterministic and batched.
+ // Keep additions below existing rooftop equipment height; do not consume random numbers.
+ if(Math.hypot(x,z)<520&&h>24&&upperW>16&&upperD>16){
+ const rx=upperX+upperW*.035,rz=upperZ+upperD*.035,rw=upperW*.93,rd=upperD*.93,t=.42,ph=.85;
+ const rim=k.map(q=>q*.86);
+ box(rx,h,rz,rw,ph,t,rim);box(rx,h,rz+rd-t,rw,ph,t,rim);
+ box(rx,h,rz+t,t,ph,rd-2*t,rim);box(rx+rw-t,h,rz+t,t,ph,rd-2*t,rim);
+ if(kind!==1){for(let j=0;j<2;j++)box(upperX+upperW*(.56+j*.14),h+.65,upperZ+upperD*.22,upperW*.09,.9,upperD*.12,[.29,.31,.33]);}
+ }
  box(upperX+upperW*.08,h,upperZ+upperD*.08,upperW*.84,.65,upperD*.84,k.map(q=>q*.78));
  let rw=w*(.22+rand()*.24),rd=d*(.22+rand()*.24);
  box(upperX+upperW*.12,h+.65,upperZ+upperD*.12,rw*(1-2*inset),2+rand()*4,rd*(1-2*inset),[.24,.26,.28]);
