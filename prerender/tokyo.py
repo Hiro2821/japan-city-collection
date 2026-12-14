@@ -1,0 +1,48 @@
+"""Tokyo pre-render prototype. Run: blender -b -t 2 -P prerender/tokyo.py -- /tmp/tokyo.png"""
+import bpy, math, random, sys
+from mathutils import Vector
+random.seed(42)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+s=bpy.context.scene
+def mat(name,c,metal=0,rough=.6):
+    m=bpy.data.materials.new(name); m.diffuse_color=(*c,1); m.use_nodes=True
+    p=m.node_tree.nodes.get('Principled BSDF'); p.inputs['Base Color'].default_value=(*c,1); p.inputs['Metallic'].default_value=metal; p.inputs['Roughness'].default_value=rough
+    return m
+con=mat('Concrete',(.42,.44,.46)); glass=mat('Glass',(.13,.24,.32),.55,.22); road=mat('Asphalt',(.065,.07,.075)); green=mat('Foliage',(.09,.23,.07)); red=mat('Tower vermilion',(.65,.075,.025)); white=mat('Tower white',(.8,.8,.76))
+def cube(name,loc,dim,m):
+    bpy.ops.mesh.primitive_cube_add(size=1,location=loc); o=bpy.context.object; o.name=name; o.dimensions=dim; o.data.materials.append(m); return o
+def beam(a,b,r,m):
+    a,b=Vector(a),Vector(b); d=b-a
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8,radius=r,depth=d.length,location=(a+b)/2)
+    o=bpy.context.object; o.rotation_euler=d.to_track_quat('Z','Y').to_euler(); o.data.materials.append(m)
+cube('Ground',(0,0,-.3),(240,240,.6),green)
+for i in range(-4,5):
+    cube('Street',(i*25,0,.01),(5,240,.08),road); cube('Street',(0,i*25,.02),(240,5,.08),road)
+for x in range(-4,4):
+    for y in range(-4,4):
+        if abs(x+.5)<1 and abs(y+.5)<1: continue
+        for dx,dy in [(-5,-5),(5,5)]:
+            px=(x+.5)*25+dx; py=(y+.5)*25+dy; h=random.uniform(7,38)
+            cube('Building',(px,py,h/2),(8,8,h),con)
+            for z in range(2,int(h),3):
+                cube('Glazing',(px,py,z),(8.06,8.06,.95),glass)
+for i in range(36):
+    a=i*math.tau/36; r=random.uniform(13,23); x,y=r*math.cos(a),r*math.sin(a)
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=random.uniform(1.2,2.2),location=(x,y,2.4)); bpy.context.object.data.materials.append(green)
+levels=[(0,9),(12,6),(25,3.6),(40,2),(54,1.1),(64,.45)]
+def corners(z,r): return [(r,r,z),(-r,r,z),(-r,-r,z),(r,-r,z)]
+for k in range(len(levels)-1):
+    lo,hi=corners(*levels[k]),corners(*levels[k+1]); m=red if k%2==0 else white
+    for j in range(4):
+        n=(j+1)%4
+        for a,b in [(lo[j],hi[j]),(lo[j],lo[n]),(lo[j],hi[n]),(lo[n],hi[j])]: beam(a,b,.18,m)
+beam((0,0,64),(0,0,75),.22,red)
+cube('Observation deck',(0,0,40),(5,5,2),white)
+bpy.ops.object.light_add(type='SUN',location=(0,0,80)); bpy.context.object.rotation_euler=(.45,-.6,-.5); bpy.context.object.data.energy=2.5
+s.world=bpy.data.worlds.new('Sky'); s.world.use_nodes=True
+bg=s.world.node_tree.nodes.get('Background'); sky=s.world.node_tree.nodes.new('ShaderNodeTexSky'); sky.sky_type='NISHITA'; sky.sun_elevation=math.radians(35); s.world.node_tree.links.new(sky.outputs['Color'],bg.inputs['Color']); bg.inputs['Strength'].default_value=.35
+bpy.ops.object.camera_add(location=(110,-145,100)); cam=bpy.context.object; cam.rotation_euler=(Vector((0,0,25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=48; s.camera=cam
+s.render.engine='CYCLES'; s.cycles.samples=16; s.cycles.use_denoising=True
+s.render.resolution_x=540; s.render.resolution_y=960; s.render.resolution_percentage=100
+s.render.image_settings.file_format='PNG'; s.render.filepath=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else '/tmp/tokyo.png'
+bpy.ops.render.render(write_still=True)
