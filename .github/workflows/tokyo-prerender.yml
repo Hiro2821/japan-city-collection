@@ -1,0 +1,22 @@
+name: Tokyo prerender prototype
+on:
+  push:
+    branches: [chatgpt/prerender-tokyo]
+    paths: ['prerender/**', '.github/workflows/tokyo-prerender.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y blender
+      - run: mkdir -p output && blender -b -t 2 -P prerender/tokyo.py -- "$PWD/output/tokyo.png"
+      - run: test -s output/tokyo.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tokyo-prerender
+          path: output/tokyo.png
+          retention-days: 3
