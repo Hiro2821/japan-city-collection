@@ -1,7 +1,10 @@
 """Tokyo pre-render prototype. Run: blender -b -t 2 -P prerender/tokyo.py -- /tmp/tokyo.png"""
-import bpy, math, random, sys, json
+import bpy, math, random, sys, json, time
 from pathlib import Path
 from mathutils import Vector
+started=time.monotonic()
+def checkpoint(label):
+    print(f'PHASE {label}: {time.monotonic()-started:.2f}s', flush=True)
 random.seed(42)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 s=bpy.context.scene
@@ -10,8 +13,13 @@ def mat(name,c,metal=0,rough=.6):
     p=m.node_tree.nodes.get('Principled BSDF'); p.inputs['Base Color'].default_value=(*c,1); p.inputs['Metallic'].default_value=metal; p.inputs['Roughness'].default_value=rough
     return m
 con=mat('Concrete',(.42,.44,.46)); glass=mat('Glass',(.13,.24,.32),.55,.22); road=mat('Asphalt',(.065,.07,.075)); green=mat('Foliage',(.09,.23,.07)); red=mat('Tower vermilion',(.65,.075,.025)); white=mat('Tower white',(.8,.8,.76))
+cube_meshes={}
 def cube(name,loc,dim,m):
-    bpy.ops.mesh.primitive_cube_add(size=1,location=loc); o=bpy.context.object; o.name=name; o.dimensions=dim; o.data.materials.append(m); return o
+    if m.name not in cube_meshes:
+        mesh=bpy.data.meshes.new('Shared cube '+m.name)
+        mesh.from_pydata([(-.5,-.5,-.5),(.5,-.5,-.5),(.5,.5,-.5),(-.5,.5,-.5),(-.5,-.5,.5),(.5,-.5,.5),(.5,.5,.5),(-.5,.5,.5)],[],[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])
+        mesh.materials.append(m); mesh.update(); cube_meshes[m.name]=mesh
+    o=bpy.data.objects.new(name,cube_meshes[m.name]); s.collection.objects.link(o); o.location=loc; o.scale=dim; return o
 def beam(a,b,r,m):
     a,b=Vector(a),Vector(b); d=b-a
     bpy.ops.mesh.primitive_cylinder_add(vertices=8,radius=r,depth=d.length,location=(a+b)/2)
@@ -44,6 +52,7 @@ for x in range(-4,4):
             if h>28:
                 cube('Upper setback',(px,py,h+2),(w*.65,d*.65,4),facade)
                 cube('Upper glazing',(px,py,h+2),(w*.65+.04,d*.65+.04,1.2),glass)
+checkpoint('buildings and roads')
 bark=mat('Tree bark',(.12,.075,.035))
 leaves=[green,mat('Olive leaves',(.16,.25,.055)),mat('Deep leaves',(.045,.13,.035))]
 cube('Park lawn',(0,0,.07),(19,19,.14),green)
@@ -56,6 +65,7 @@ for i in range(36):
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=random.uniform(.9,1.6),location=(x+random.uniform(-.8,.8),y+random.uniform(-.8,.8),h+random.uniform(-.4,.8)))
         o=bpy.context.object; o.data.materials.append(random.choice(leaves))
         for poly in o.data.polygons: poly.use_smooth=True
+checkpoint('vegetation')
 levels=[(0,9),(6,7.5),(12,6),(18,4.8),(25,3.6),(32,2.7),(40,2),(47,1.5),(54,1.1),(59,.75),(64,.45)]
 def corners(z,r): return [(r,r,z),(-r,r,z),(-r,-r,z),(r,-r,z)]
 for k in range(len(levels)-1):
@@ -68,11 +78,12 @@ cube('Main observation deck',(0,0,34),(6.4,6.4,2.8),white)
 cube('Main deck windows',(0,0,34.2),(6.45,6.45,1.5),glass)
 cube('Upper observation deck',(0,0,55),(2.8,2.8,1.8),white)
 cube('Upper deck windows',(0,0,55),(2.85,2.85,.9),glass)
+checkpoint('tower')
 bpy.ops.object.light_add(type='SUN',location=(0,0,80)); bpy.context.object.rotation_euler=(.45,-.6,-.5); bpy.context.object.data.energy=2.5
 s.world=bpy.data.worlds.new('Sky'); s.world.use_nodes=True
 bg=s.world.node_tree.nodes.get('Background'); sky=s.world.node_tree.nodes.new('ShaderNodeTexSky'); sky.sky_type='MULTIPLE_SCATTERING' if bpy.app.version >= (5,0,0) else 'NISHITA'; sky.sun_elevation=math.radians(35); s.world.node_tree.links.new(sky.outputs['Color'],bg.inputs['Color']); bg.inputs['Strength'].default_value=.35
 bpy.ops.object.camera_add(location=(110,-145,100)); cam=bpy.context.object; cam.rotation_euler=(Vector((0,0,25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=48; s.camera=cam
-s.render.engine='CYCLES'; s.cycles.samples=64; s.cycles.use_denoising=True
+s.render.engine='CYCLES'; s.cycles.samples=32; s.cycles.use_denoising=True
 # Distribution builds may expose no explicit denoiser enum. Preserve the
 # previously working default rather than forcing an unavailable backend.
 try:
@@ -98,4 +109,6 @@ if len(args)>1 and args[1]=='--sequence':
         bpy.ops.render.render(write_still=True); names.append(name)
     (folder/'manifest.json').write_text(json.dumps({'frames':names}),encoding='utf-8')
 else:
+    checkpoint('render start')
     bpy.ops.render.render(write_still=True)
+    checkpoint('render complete')
