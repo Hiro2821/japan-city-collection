@@ -56,15 +56,18 @@ for i in range(36):
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=random.uniform(.9,1.6),location=(x+random.uniform(-.8,.8),y+random.uniform(-.8,.8),h+random.uniform(-.4,.8)))
         o=bpy.context.object; o.data.materials.append(random.choice(leaves))
         for poly in o.data.polygons: poly.use_smooth=True
-levels=[(0,9),(12,6),(25,3.6),(40,2),(54,1.1),(64,.45)]
+levels=[(0,9),(6,7.5),(12,6),(18,4.8),(25,3.6),(32,2.7),(40,2),(47,1.5),(54,1.1),(59,.75),(64,.45)]
 def corners(z,r): return [(r,r,z),(-r,r,z),(-r,-r,z),(r,-r,z)]
 for k in range(len(levels)-1):
-    lo,hi=corners(*levels[k]),corners(*levels[k+1]); m=red if k%2==0 else white
+    lo,hi=corners(*levels[k]),corners(*levels[k+1]); m=red if (levels[k][0]//12)%2==0 else white
     for j in range(4):
         n=(j+1)%4
-        for a,b in [(lo[j],hi[j]),(lo[j],lo[n]),(lo[j],hi[n]),(lo[n],hi[j])]: beam(a,b,.18,m)
+        for a,b in [(lo[j],hi[j]),(lo[j],lo[n]),(lo[j],hi[n]),(lo[n],hi[j])]: beam(a,b,.12,m)
 beam((0,0,64),(0,0,75),.22,red)
-cube('Observation deck',(0,0,40),(5,5,2),white)
+cube('Main observation deck',(0,0,34),(6.4,6.4,2.8),white)
+cube('Main deck windows',(0,0,34.2),(6.45,6.45,1.5),glass)
+cube('Upper observation deck',(0,0,55),(2.8,2.8,1.8),white)
+cube('Upper deck windows',(0,0,55),(2.85,2.85,.9),glass)
 bpy.ops.object.light_add(type='SUN',location=(0,0,80)); bpy.context.object.rotation_euler=(.45,-.6,-.5); bpy.context.object.data.energy=2.5
 s.world=bpy.data.worlds.new('Sky'); s.world.use_nodes=True
 bg=s.world.node_tree.nodes.get('Background'); sky=s.world.node_tree.nodes.new('ShaderNodeTexSky'); sky.sky_type='MULTIPLE_SCATTERING' if bpy.app.version >= (5,0,0) else 'NISHITA'; sky.sun_elevation=math.radians(35); s.world.node_tree.links.new(sky.outputs['Color'],bg.inputs['Color']); bg.inputs['Strength'].default_value=.35
