@@ -19,14 +19,24 @@ def beam(a,b,r,m):
 cube('Ground',(0,0,-.3),(240,240,.6),green)
 for i in range(-4,5):
     cube('Street',(i*25,0,.01),(5,240,.08),road); cube('Street',(0,i*25,.02),(240,5,.08),road)
+facades=[con,mat('Warm stone',(.48,.39,.30)),mat('Pale concrete',(.65,.64,.60)),mat('Slate',(.22,.25,.28))]
+roof=mat('Roof membrane',(.16,.17,.18))
 for x in range(-4,4):
     for y in range(-4,4):
         if abs(x+.5)<1 and abs(y+.5)<1: continue
         for dx,dy in [(-5,-5),(5,5)]:
             px=(x+.5)*25+dx; py=(y+.5)*25+dy; h=random.uniform(7,38)
-            cube('Building',(px,py,h/2),(8,8,h),con)
+            w=random.uniform(6.4,9.0); d=random.uniform(6.4,9.0)
+            facade=random.choice(facades)
+            cube('Building',(px,py,h/2),(w,d,h),facade)
             for z in range(2,int(h),3):
-                cube('Glazing',(px,py,z),(8.06,8.06,.95),glass)
+                cube('Glazing',(px,py,z),(w+.04,d+.04,1.25),glass)
+            cube('Roof cap',(px,py,h+.12),(w+.15,d+.15,.24),roof)
+            if h>18:
+                cube('Roof service core',(px+w*.16,py,h+.85),(w*.32,d*.35,1.7),facade)
+            if h>28:
+                cube('Upper setback',(px,py,h+2),(w*.65,d*.65,4),facade)
+                cube('Upper glazing',(px,py,h+2),(w*.65+.04,d*.65+.04,1.2),glass)
 for i in range(36):
     a=i*math.tau/36; r=random.uniform(13,23); x,y=r*math.cos(a),r*math.sin(a)
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=random.uniform(1.2,2.2),location=(x,y,2.4)); bpy.context.object.data.materials.append(green)
@@ -43,7 +53,7 @@ bpy.ops.object.light_add(type='SUN',location=(0,0,80)); bpy.context.object.rotat
 s.world=bpy.data.worlds.new('Sky'); s.world.use_nodes=True
 bg=s.world.node_tree.nodes.get('Background'); sky=s.world.node_tree.nodes.new('ShaderNodeTexSky'); sky.sky_type='MULTIPLE_SCATTERING' if bpy.app.version >= (5,0,0) else 'NISHITA'; sky.sun_elevation=math.radians(35); s.world.node_tree.links.new(sky.outputs['Color'],bg.inputs['Color']); bg.inputs['Strength'].default_value=.35
 bpy.ops.object.camera_add(location=(110,-145,100)); cam=bpy.context.object; cam.rotation_euler=(Vector((0,0,25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=48; s.camera=cam
-s.render.engine='CYCLES'; s.cycles.samples=16; s.cycles.use_denoising=True
+s.render.engine='CYCLES'; s.cycles.samples=32; s.cycles.use_denoising=True
 s.render.resolution_x=540; s.render.resolution_y=960; s.render.resolution_percentage=100
 s.render.image_settings.file_format='PNG'; s.render.filepath=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else '/tmp/tokyo.png'
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
