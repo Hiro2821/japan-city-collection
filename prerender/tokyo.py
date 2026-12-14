@@ -1,5 +1,6 @@
 """Tokyo pre-render prototype. Run: blender -b -t 2 -P prerender/tokyo.py -- /tmp/tokyo.png"""
-import bpy, math, random, sys
+import bpy, math, random, sys, json
+from pathlib import Path
 from mathutils import Vector
 random.seed(42)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -45,4 +46,20 @@ bpy.ops.object.camera_add(location=(110,-145,100)); cam=bpy.context.object; cam.
 s.render.engine='CYCLES'; s.cycles.samples=16; s.cycles.use_denoising=True
 s.render.resolution_x=540; s.render.resolution_y=960; s.render.resolution_percentage=100
 s.render.image_settings.file_format='PNG'; s.render.filepath=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else '/tmp/tokyo.png'
-bpy.ops.render.render(write_still=True)
+args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+if len(args)>1 and args[1]=='--sequence':
+    folder=Path(args[0]).parent/'frames'; folder.mkdir(parents=True,exist_ok=True)
+    count=int(args[2]) if len(args)>2 else 5
+    if not 2<=count<=60: raise ValueError('frame count must be 2..60')
+    s.render.image_settings.file_format='WEBP'
+    s.render.image_settings.quality=85
+    names=[]
+    for i in range(count):
+        t=i/(count-1); a=math.radians(-53+24*t); radius=182-25*t
+        cam.location=(radius*math.cos(a),radius*math.sin(a),100-18*t)
+        cam.rotation_euler=(Vector((0,0,25))-cam.location).to_track_quat('-Z','Y').to_euler()
+        name=f'frame-{i:04d}.webp'; s.render.filepath=str(folder/name)
+        bpy.ops.render.render(write_still=True); names.append(name)
+    (folder/'manifest.json').write_text(json.dumps({'frames':names}),encoding='utf-8')
+else:
+    bpy.ops.render.render(write_still=True)
