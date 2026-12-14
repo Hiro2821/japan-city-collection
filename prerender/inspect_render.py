@@ -12,6 +12,8 @@ if manifest.exists():
 else:
     paths=[root/'tokyo.png']
 report=[]
+previous=None
+transitions=[]
 for path in paths:
     assert path.is_file() and path.stat().st_size>0, str(path)
     im=bpy.data.images.load(str(path.resolve()),check_existing=False)
@@ -25,8 +27,13 @@ for path in paths:
         mean=sum(values)/len(values)
         variance=sum((v-mean)**2 for v in values)/len(values)
         assert variance>1e-6, 'Blank or uniform image'
+        if previous is not None:
+            delta=sum(abs(a-b) for a,b in zip(values,previous))/len(values)
+            assert delta>1e-5, 'Duplicate or effectively static consecutive frames'
+            transitions.append(dict(to=path.name,mean_absolute_luminance_change=delta))
+        previous=values
         report.append(dict(file=path.name,width=w,height=h,bytes=path.stat().st_size,mean_luminance=mean,luminance_variance=variance))
     finally:
         bpy.data.images.remove(im)
-(root/'quality-report.json').write_text(json.dumps(dict(images=report,total_bytes=sum(r['bytes'] for r in report)),indent=2))
+(root/'quality-report.json').write_text(json.dumps(dict(images=report,transitions=transitions,total_bytes=sum(r['bytes'] for r in report)),indent=2))
 print('Image integrity checks passed')
