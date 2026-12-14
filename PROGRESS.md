@@ -324,3 +324,27 @@ Chromium 156.0.8078.79、Playwright 1.58.2、CPU quota 2、WebGL2。8765 の東�
 [5地点の比較画像・審査手順](review85/README.md)と[今回の計測](review85/current/report.json)。de09e8e の SwiftShader 390×844 で最低1×1、初期536.9 ms、起動停止5件、定常182区間で平均13.08、1% Low 5.45、停止13件。初回・定常最大とも90,973三角形、2コール、0 POINTS。カメラ余裕79.786、GL・実行時エラー0。5枚で夕景から夜景への変化を確認。終点は塔が左端に寄り、右下の暗い格子面が広い。構図の許容可否と動きの品質は審査待ち。
 
 総合合格は保留。今回の実機再測定、独立サイトへの修正版反映、Actions run 番号・結果は未確認。追加有料サービス利用なし。main 未マージ。
+
+## Phase 8.6 東京タワーの終点構図の試行（f5d4027）
+
+8.5 の「映像品質審査・残件」で記録した塔の左寄りと右下の暗い格子面の広さを受け、最後の区間で塔に寄る案を試した。独立審査での採用判断はまだなく、8.5 の終点の置き換えは未決定。main 未マージ。
+
+| 終点 | カメラ位置 | 注視点 |
+|---|---|---|
+| 2065680 | (1370, 420, 920) | (350, 105, −300) |
+| f5d4027 | (780, 330, 720) | (25, 155, −70) |
+
+75% までのキーは共通。以降の補間と終点が変わる。塔を中央寄りに大きく見せる狙い。87.5% と 100% の新旧画像は未収録で、塔の画面位置・大きさ、右下の格子面の占有範囲、字幕との重なりの変化は未判定。
+
+### Actions 計測
+
+[run 49060884094](https://github.com/Hiro2821/japan-city-collection/actions/runs/49060884094) の browser 成功。[report.json](review86/report.json) は [ジョブログ](https://github.com/Hiro2821/japan-city-collection/actions/runs/49060884094/job/150911940463) の 03:19:48 UTC の JSON を tools/test-tokyo-8-5.mjs と同じ形式で復元。artifact [tokyo-8-4-evidence](https://github.com/Hiro2821/japan-city-collection/actions/runs/49060884094/artifacts/16653054949) の ZIP との照合と5地点の PNG 展開は未完了（保持期限 2026-12-16 03:20:04 UTC）。
+
+- 初回・定常最大とも三角形 90,973、描画コール 2、POINTS 0。カメラ余裕 79.7863。glError 0、errors 0件、lost・failed とも false。
+- 390×844、DPR 1、CSS と描画バッファは同寸。minRatio [1, 1]、belowCssFrames 0。
+- 224 サンプルで平均 16.57 FPS、1% Low 11.99 FPS、定常 100 ms 超 0件、起動時停止 2件。Chromium / SwiftShader の FPS は iPhone 実機値ではない。
+- iPhone 実機での再測定、動きと字幕を含む映像の独立審査、プレビュー反映は未確認。計測時の公開先は HTTP 200 だが publicMatches=false で HTML が不一致。
+
+### 差分確認
+
+`git diff --stat 2065680 f5d4027` は tokyo-phase8-4.html のみ（1行追加・1行削除）。実差分は shots の最終位置・注視点のみ。既存都市、src/scroll、画質・解像度設定に変更なし。
