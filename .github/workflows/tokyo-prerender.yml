@@ -15,6 +15,9 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y blender
       - run: mkdir -p output && blender -b -t 2 --python-exit-code 1 -P prerender/tokyo.py -- "$PWD/output/tokyo.png"
       - run: test -s output/tokyo.png
+      - name: Render three-frame scroll prototype
+        run: blender -b -t 2 --python-exit-code 1 -P prerender/tokyo.py -- "$PWD/output/tokyo.png" --sequence 3
+      - run: cp prerender/preview.html output/index.html
       - run: blender -b --python-exit-code 1 -P prerender/inspect_render.py -- output
       - uses: actions/upload-artifact@v4
         with:
