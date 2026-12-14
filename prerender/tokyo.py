@@ -44,9 +44,18 @@ for x in range(-4,4):
             if h>28:
                 cube('Upper setback',(px,py,h+2),(w*.65,d*.65,4),facade)
                 cube('Upper glazing',(px,py,h+2),(w*.65+.04,d*.65+.04,1.2),glass)
+bark=mat('Tree bark',(.12,.075,.035))
+leaves=[green,mat('Olive leaves',(.16,.25,.055)),mat('Deep leaves',(.045,.13,.035))]
+cube('Park lawn',(0,0,.07),(19,19,.14),green)
 for i in range(36):
     a=i*math.tau/36; r=random.uniform(13,23); x,y=r*math.cos(a),r*math.sin(a)
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=random.uniform(1.2,2.2),location=(x,y,2.4)); bpy.context.object.data.materials.append(green)
+    if min(abs(x-round(x/25)*25),abs(y-round(y/25)*25))<3: continue
+    h=random.uniform(2.8,4.6)
+    beam((x,y,0),(x,y,h),.16,bark)
+    for j in range(4):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=random.uniform(.9,1.6),location=(x+random.uniform(-.8,.8),y+random.uniform(-.8,.8),h+random.uniform(-.4,.8)))
+        o=bpy.context.object; o.data.materials.append(random.choice(leaves))
+        for poly in o.data.polygons: poly.use_smooth=True
 levels=[(0,9),(12,6),(25,3.6),(40,2),(54,1.1),(64,.45)]
 def corners(z,r): return [(r,r,z),(-r,r,z),(-r,-r,z),(r,-r,z)]
 for k in range(len(levels)-1):
@@ -60,7 +69,7 @@ bpy.ops.object.light_add(type='SUN',location=(0,0,80)); bpy.context.object.rotat
 s.world=bpy.data.worlds.new('Sky'); s.world.use_nodes=True
 bg=s.world.node_tree.nodes.get('Background'); sky=s.world.node_tree.nodes.new('ShaderNodeTexSky'); sky.sky_type='MULTIPLE_SCATTERING' if bpy.app.version >= (5,0,0) else 'NISHITA'; sky.sun_elevation=math.radians(35); s.world.node_tree.links.new(sky.outputs['Color'],bg.inputs['Color']); bg.inputs['Strength'].default_value=.35
 bpy.ops.object.camera_add(location=(110,-145,100)); cam=bpy.context.object; cam.rotation_euler=(Vector((0,0,25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=48; s.camera=cam
-s.render.engine='CYCLES'; s.cycles.samples=64; s.cycles.use_denoising=True
+s.render.engine='CYCLES'; s.cycles.samples=64; s.cycles.use_denoising=True; s.cycles.denoiser='OPENIMAGEDENOISE'
 s.render.resolution_x=540; s.render.resolution_y=960; s.render.resolution_percentage=100
 s.render.image_settings.file_format='PNG'; s.render.filepath=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else '/tmp/tokyo.png'
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
