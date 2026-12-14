@@ -16,11 +16,18 @@ def beam(a,b,r,m):
     a,b=Vector(a),Vector(b); d=b-a
     bpy.ops.mesh.primitive_cylinder_add(vertices=8,radius=r,depth=d.length,location=(a+b)/2)
     o=bpy.context.object; o.rotation_euler=d.to_track_quat('Z','Y').to_euler(); o.data.materials.append(m)
-cube('Ground',(0,0,-.3),(240,240,.6),green)
+paving=mat('Sidewalk',(.32,.33,.34)); marking=mat('Road paint',(.72,.72,.64))
+cube('Ground',(0,0,-.3),(240,240,.6),paving)
 for i in range(-4,5):
     cube('Street',(i*25,0,.01),(5,240,.08),road); cube('Street',(0,i*25,.02),(240,5,.08),road)
 facades=[con,mat('Warm stone',(.48,.39,.30)),mat('Pale concrete',(.65,.64,.60)),mat('Slate',(.22,.25,.28))]
 roof=mat('Roof membrane',(.16,.17,.18))
+for i in range(-4,5):
+    for j in range(-4,4):
+        for k in range(3):
+            q=j*25+6+k*5
+            cube('Lane marking',(i*25,q,.065),(.12,2,.02),marking)
+            cube('Lane marking',(q,i*25,.075),(2,.12,.02),marking)
 for x in range(-4,4):
     for y in range(-4,4):
         if abs(x+.5)<1 and abs(y+.5)<1: continue
@@ -53,7 +60,7 @@ bpy.ops.object.light_add(type='SUN',location=(0,0,80)); bpy.context.object.rotat
 s.world=bpy.data.worlds.new('Sky'); s.world.use_nodes=True
 bg=s.world.node_tree.nodes.get('Background'); sky=s.world.node_tree.nodes.new('ShaderNodeTexSky'); sky.sky_type='MULTIPLE_SCATTERING' if bpy.app.version >= (5,0,0) else 'NISHITA'; sky.sun_elevation=math.radians(35); s.world.node_tree.links.new(sky.outputs['Color'],bg.inputs['Color']); bg.inputs['Strength'].default_value=.35
 bpy.ops.object.camera_add(location=(110,-145,100)); cam=bpy.context.object; cam.rotation_euler=(Vector((0,0,25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=48; s.camera=cam
-s.render.engine='CYCLES'; s.cycles.samples=32; s.cycles.use_denoising=True
+s.render.engine='CYCLES'; s.cycles.samples=64; s.cycles.use_denoising=True
 s.render.resolution_x=540; s.render.resolution_y=960; s.render.resolution_percentage=100
 s.render.image_settings.file_format='PNG'; s.render.filepath=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else '/tmp/tokyo.png'
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
