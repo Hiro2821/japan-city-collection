@@ -110,6 +110,15 @@ try {
   }
   Object.assign(report,await page.evaluate(()=>{
     const diagnostics={...window.metrics(),api:gl.getParameter(gl.VERSION)};
+    // Separate callback arrival delay from time spent submitting GL commands.
+    const gaps=audit.frames.slice(1).map((f,i)=>{
+      const prev=audit.frames[i];
+      return {rafMs:f.ms-prev.ms,arrivalMs:f.start-prev.start,previousSubmitMs:prev.end-prev.start,atMs:f.start};
+    });
+    diagnostics.longGaps=gaps.filter(g=>g.rafMs>100||g.arrivalMs>100);
+    diagnostics.auditFrameCount=audit.frames.length;
+    diagnostics.renderer=gl.getParameter(gl.RENDERER);
+    diagnostics.hardwareConcurrency=navigator.hardwareConcurrency;
     const [first,...rest]=audit.frames;
     const peak=Object.fromEntries(['triangles','drawCalls','points'].map(k=>[k,Math.max(...rest.map(f=>f[k]))]));
     return {diagnostics,first,steadyPeak:peak,glError:gl.getError()};
