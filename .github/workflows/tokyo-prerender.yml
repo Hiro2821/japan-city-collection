@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y blender
-      - run: mkdir -p output && blender -b -t 2 -P prerender/tokyo.py -- "$PWD/output/tokyo.png"
+      - run: mkdir -p output && blender -b -t 2 --python-exit-code 1 -P prerender/tokyo.py -- "$PWD/output/tokyo.png"
       - run: test -s output/tokyo.png
       - uses: actions/upload-artifact@v4
         with:
