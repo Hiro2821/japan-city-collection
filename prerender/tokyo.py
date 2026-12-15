@@ -20,10 +20,17 @@ def cube(name,loc,dim,m):
         mesh.from_pydata([(-.5,-.5,-.5),(.5,-.5,-.5),(.5,.5,-.5),(-.5,.5,-.5),(-.5,-.5,.5),(.5,-.5,.5),(.5,.5,.5),(-.5,.5,.5)],[],[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])
         mesh.materials.append(m); mesh.update(); cube_meshes[m.name]=mesh
     o=bpy.data.objects.new(name,cube_meshes[m.name]); s.collection.objects.link(o); o.location=loc; o.scale=dim; return o
+beam_meshes={}
 def beam(a,b,r,m):
     a,b=Vector(a),Vector(b); d=b-a
-    bpy.ops.mesh.primitive_cylinder_add(vertices=8,radius=r,depth=d.length,location=(a+b)/2)
-    o=bpy.context.object; o.rotation_euler=d.to_track_quat('Z','Y').to_euler(); o.data.materials.append(m)
+    if d.length<1e-8: return
+    if m.name not in beam_meshes:
+        mesh=bpy.data.meshes.new('Shared beam '+m.name)
+        verts=[(math.cos(i*math.tau/8),math.sin(i*math.tau/8),z) for z in (-.5,.5) for i in range(8)]
+        faces=[tuple(reversed(range(8))),tuple(range(8,16))]+[(i,(i+1)%8,(i+1)%8+8,i+8) for i in range(8)]
+        mesh.from_pydata(verts,[],faces); mesh.materials.append(m); mesh.update(); beam_meshes[m.name]=mesh
+    o=bpy.data.objects.new('Beam',beam_meshes[m.name]); s.collection.objects.link(o)
+    o.location=(a+b)/2; o.scale=(r,r,d.length); o.rotation_euler=d.to_track_quat('Z','Y').to_euler()
 paving=mat('Sidewalk',(.32,.33,.34)); marking=mat('Road paint',(.72,.72,.64))
 cube('Ground',(0,0,-.3),(240,240,.6),paving)
 for i in range(-4,5):
