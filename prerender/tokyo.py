@@ -37,6 +37,8 @@ for i in range(-4,5):
     cube('Street',(i*25,0,.01),(5,240,.08),road); cube('Street',(0,i*25,.02),(240,5,.08),road)
 facades=[con,mat('Warm stone',(.48,.39,.30)),mat('Pale concrete',(.65,.64,.60)),mat('Slate',(.22,.25,.28))]
 roof=mat('Roof membrane',(.16,.17,.18))
+frame=mat('Window mullions',(.19,.20,.21),.35,.42)
+window_glass=[glass,mat('Blue grey glazing',(.20,.29,.34),.45,.26),mat('Warm grey glazing',(.30,.29,.25),.35,.30)]
 for i in range(-4,5):
     for j in range(-4,4):
         for k in range(3):
@@ -51,8 +53,18 @@ for x in range(-4,4):
             w=random.uniform(6.4,9.0); d=random.uniform(6.4,9.0)
             facade=random.choice(facades)
             cube('Building',(px,py,h/2),(w,d,h),facade)
+            style=(x-y+int(dx))%3
+            glazing=window_glass[style]
             for z in range(2,int(h),3):
-                cube('Glazing',(px,py,z),(w+.04,d+.04,1.25),glass)
+                if style==0:
+                    cube('Ribbon glazing',(px,py,z),(w+.04,d+.04,1.25),glazing)
+                else:
+                    for side in (-1,1):
+                        for k in (-1,0,1):
+                            cube('Window',(px+k*w/3,py+side*(d/2+.025),z),(w*.24,.06,1.5),glazing)
+                            cube('Window',(px+side*(w/2+.025),py+k*d/3,z),(.06,d*.24,1.5),glazing)
+                    if style==2:
+                        cube('Floor trim',(px,py,z-1),(w+.12,d+.12,.13),frame)
             cube('Roof cap',(px,py,h+.12),(w+.15,d+.15,.24),roof)
             if h>18:
                 cube('Roof service core',(px+w*.16,py,h+.85),(w*.32,d*.35,1.7),facade)
