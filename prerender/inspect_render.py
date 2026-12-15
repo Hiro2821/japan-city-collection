@@ -35,5 +35,17 @@ for path in paths:
         report.append(dict(file=path.name,width=w,height=h,bytes=path.stat().st_size,mean_luminance=mean,luminance_variance=variance))
     finally:
         bpy.data.images.remove(im)
-(root/'quality-report.json').write_text(json.dumps(dict(images=report,transitions=transitions,total_bytes=sum(r['bytes'] for r in report)),indent=2))
+# Poster is independently checked: the sequence alone cannot prove fallback works.
+poster=root/'tokyo.png'
+assert poster.is_file() and 0<poster.stat().st_size<=2_500_000, 'Poster size budget'
+im=bpy.data.images.load(str(poster.resolve()),check_existing=False)
+try:
+    assert tuple(im.size)==(540,960), 'Poster resolution mismatch'
+finally:
+    bpy.data.images.remove(im)
+total=sum(r['bytes'] for r in report)
+if manifest.exists():
+    assert len(report)==len(names)
+    assert total<=1_500_000, 'Prototype sequence exceeds 1.5 MB'
+(root/'quality-report.json').write_text(json.dumps(dict(images=report,transitions=transitions,total_bytes=total,poster_bytes=poster.stat().st_size,delivery_image_bytes=total+poster.stat().st_size if manifest.exists() else total),indent=2))
 print('Image integrity checks passed')

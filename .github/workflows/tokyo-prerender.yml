@@ -9,17 +9,28 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
+      - run: node prerender/test_preview_mock.cjs
       - run: sudo apt-get -o Acquire::Retries=3 update -qq && sudo apt-get -o Acquire::Retries=3 install -y blender
-      - run: mkdir -p output && blender -b -t 2 --python-exit-code 1 -P prerender/tokyo.py -- "$PWD/output/tokyo.png"
+      - name: Render five-frame scroll prototype and first-frame poster
+        run: mkdir -p output && blender -b -t 2 --python-exit-code 1 -P prerender/tokyo.py -- "$PWD/output/tokyo.png" --sequence 5
       - run: test -s output/tokyo.png
-      - name: Render three-frame scroll prototype
-        run: blender -b -t 2 --python-exit-code 1 -P prerender/tokyo.py -- "$PWD/output/tokyo.png" --sequence 3
       - run: cp prerender/preview.html output/index.html
       - run: blender -b --python-exit-code 1 -P prerender/inspect_render.py -- output
+      - name: Browser regression on the rendered frames
+        run: |
+          python -m venv /tmp/tokyo-browser
+          /tmp/tokyo-browser/bin/pip install playwright==1.51.0
+          if command -v google-chrome >/dev/null; then
+            export CHROME_PATH="$(command -v google-chrome)"
+          else
+            /tmp/tokyo-browser/bin/python -m playwright install --with-deps chromium
+          fi
+          /tmp/tokyo-browser/bin/python prerender/test_preview.py output
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: tokyo-prerender
           path: output/
