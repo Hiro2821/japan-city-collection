@@ -102,11 +102,12 @@ bpy.ops.object.light_add(type='SUN',location=(0,0,80)); bpy.context.object.rotat
 s.world=bpy.data.worlds.new('Sky'); s.world.use_nodes=True
 bg=s.world.node_tree.nodes.get('Background'); sky=s.world.node_tree.nodes.new('ShaderNodeTexSky'); sky.sky_type='MULTIPLE_SCATTERING' if bpy.app.version >= (5,0,0) else 'NISHITA'; sky.sun_elevation=math.radians(35); s.world.node_tree.links.new(sky.outputs['Color'],bg.inputs['Color']); bg.inputs['Strength'].default_value=.35
 bpy.ops.object.camera_add(location=(110,-145,100)); cam=bpy.context.object; cam.rotation_euler=(Vector((0,0,25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=48; s.camera=cam
-s.render.engine='CYCLES'; s.cycles.samples=32; s.cycles.use_denoising=True
+s.render.engine='CYCLES'; s.cycles.samples=32; s.cycles.use_denoising=bpy.app.version >= (5,0,0)
 # Distribution builds may expose no explicit denoiser enum. Preserve the
 # previously working default rather than forcing an unavailable backend.
 try:
-    s.cycles.denoiser='OPENIMAGEDENOISE'
+    if s.cycles.use_denoising:
+        s.cycles.denoiser='OPENIMAGEDENOISE'
 except (TypeError, ValueError, RuntimeError) as exc:
     print('Explicit denoiser unavailable; retaining default:', exc, flush=True)
 print('Blender version:', bpy.app.version_string, flush=True)
