@@ -2,14 +2,18 @@
 import bpy, sys, json, math
 from pathlib import Path
 from array import array
-root=Path(sys.argv[sys.argv.index('--')+1])
+args=sys.argv[sys.argv.index('--')+1:]
+root=Path(args[0])
+expected_count=int(args[1]) if len(args)>1 else None
 manifest=root/'frames/manifest.json'
 if manifest.exists():
     names=json.loads(manifest.read_text())['frames']
     assert 2<=len(names)<=60 and len(set(names))==len(names)
+    if expected_count is not None: assert len(names)==expected_count, (len(names),expected_count)
     assert all(n==f'frame-{i:04d}.webp' for i,n in enumerate(names))
     paths=[root/'frames'/n for n in names]
 else:
+    assert expected_count is None, 'Expected sequence manifest is missing'
     paths=[root/'tokyo.png']
 report=[]
 previous=None
@@ -47,5 +51,15 @@ total=sum(r['bytes'] for r in report)
 if manifest.exists():
     assert len(report)==len(names)
     assert total<=1_500_000, 'Prototype sequence exceeds 1.5 MB'
-(root/'quality-report.json').write_text(json.dumps(dict(images=report,transitions=transitions,total_bytes=total,poster_bytes=poster.stat().st_size,normal_scroll_image_bytes=total,first_webp_bytes=report[0]['bytes'] if manifest.exists() else None,emergency_png_bytes=poster.stat().st_size,delivery_image_bytes=total+poster.stat().st_size if manifest.exists() else total),indent=2))
+result=dict(images=report,transitions=transitions,total_bytes=total,poster_bytes=poster.stat().st_size,normal_scroll_image_bytes=total,first_webp_bytes=report[0]['bytes'] if manifest.exists() else None,emergency_png_bytes=poster.stat().st_size,delivery_image_bytes=total+poster.stat().st_size if manifest.exists() else total)
+camera_file=root/'camera-report.json'
+if camera_file.is_file():
+    camera=json.loads(camera_file.read_text())
+    assert camera['passed'] is True
+    assert camera['sample_count']==len(camera['camera_positions'])==31
+    assert camera['tested_sightlines']==2*camera['sample_count']
+    assert not camera['clearance_hits'] and not camera['blocked_sightlines']
+    assert all(len(p)==3 and all(math.isfinite(v) for v in p) for p in camera['camera_positions'])
+    result['camera_geometry']={'sample_count':camera['sample_count'],'tested_sightlines':camera['tested_sightlines'],'clearance_hits':len(camera['clearance_hits']),'blocked_sightlines':len(camera['blocked_sightlines']),'passed':True}
+(root/'quality-report.json').write_text(json.dumps(result,indent=2))
 print('Image integrity checks passed')

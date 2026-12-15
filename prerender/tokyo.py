@@ -29,13 +29,13 @@ def surface_variation(material, scale, strength, distance):
     nodes=material.node_tree.nodes; links=material.node_tree.links
     noise=nodes.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value=scale
     noise.inputs['Detail'].default_value=3
-    tex=nodes.new('ShaderNodeTexCoord'); links.new(tex.outputs['Object'],noise.inputs['Vector'])
+    tex=nodes.new('ShaderNodeNewGeometry'); links.new(tex.outputs['Position'],noise.inputs['Vector'])
     bump=nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value=strength
     bump.inputs['Distance'].default_value=distance
     links.new(noise.outputs['Fac'],bump.inputs['Height'])
     links.new(bump.outputs['Normal'],nodes.get('Principled BSDF').inputs['Normal'])
-surface_variation(road,7,.3,.015)
-surface_variation(con,4,.22,.025)
+surface_variation(road,24,.28,.008)
+surface_variation(con,7,.19,.014)
 cube_meshes={}
 def cube(name,loc,dim,m):
     if m.name not in cube_meshes:
@@ -77,8 +77,8 @@ for i in range(-4,5):
     for j in range(-4,4):
         for k in range(3):
             q=j*25+6+k*5
-            cube('Lane marking',(i*25,q,.065),(.12,2,.02),marking)
-            cube('Lane marking',(q,i*25,.075),(2,.12,.02),marking)
+            cube('Lane marking',(i*25,q,.0515),(.12,2,.003),marking)
+            cube('Lane marking',(q,i*25,.0615),(2,.12,.003),marking)
 # Visible crosswalks, painted stop bars, curbs and sidewalk strips. Keep the
 # central park road reservation clear of painted markings beneath the tower.
 for i in range(-3,4):
@@ -87,12 +87,37 @@ for i in range(-3,4):
         x,y=i*25,j*25
         for side in (-1,1):
             for lane in range(-2,3):
-                cube('Crosswalk',(x+side*3.5,y+lane*.72,.084),(.75,.31,.022),marking)
-                cube('Crosswalk',(x+lane*.72,y+side*3.5,.086),(.31,.75,.022),marking)
+                cube('Crosswalk',(x+side*3.5,y+lane*.72,.0615),(.75,.31,.003),marking)
+                cube('Crosswalk',(x+lane*.72,y+side*3.5,.0515),(.31,.75,.003),marking)
+curb=mat('Poured curb concrete',(.41,.42,.42))
+sidewalk=mat('Paved sidewalk',(.31,.32,.33))
+surface_variation(sidewalk,12,.22,.008)
 for i in range(-4,5):
+    for j in range(-4,4):
+        q=(j+.5)*25
+        for side in (-1,1):
+            cube('Raised curb',(i*25+side*2.73,q,.075),(.22,19.2,.15),curb)
+            cube('Raised curb',(q,i*25+side*2.73,.075),(19.2,.22,.15),curb)
+            cube('Sidewalk',(i*25+side*3.18,q,.06),(.72,19.2,.12),sidewalk)
+            cube('Sidewalk',(q,i*25+side*3.18,.06),(19.2,.72,.12),sidewalk)
+            if i==0 and j<0:
+                cube('Boulevard edge marking',(side*2.35,q,.0515),(.055,17,.003),marking)
+# Street furniture and open ground-floor glass on both sides of the approach.
+shop_glass=mat('Street-level glazing',(.07,.10,.115),.36,.18)
+awning=mat('Unbranded canopy metal',(.12,.16,.17),.35,.42)
+column=mat('Arcade concrete',(.42,.41,.38))
+def street_frontage(px,py,w,d,h):
+    if not (abs(px)<11 and -110<py<-12): return
+    face=px-math.copysign(w/2+.04,px)
+    face_sign=-math.copysign(1,px)
+    cube('Ground-floor glazing',(face,py,.77),(.08,d*.86,1.28),shop_glass)
+    for j in range(-3,4):
+        cube('Street mullion',(face+face_sign*.04,py+j*d*.12,.77),(.08,.04,1.35),frame)
     for side in (-1,1):
-        cube('Raised curb',(i*25+side*2.83,0,.062),(.22,240,.14),paving)
-        cube('Raised curb',(0,i*25+side*2.83,.065),(240,.22,.14),paving)
+        cube('Arcade pillar',(face+face_sign*.04,py+side*d*.44,.72),(.22,.22,1.44),column)
+    cube('Unbranded entrance canopy',(face+face_sign*.25,py,1.55),(.64,d*.82,.12),awning)
+    cube('Entrance lintel',(face+face_sign*.05,py,1.43),(.15,d*.84,.14),facade_metal)
+facade_metal=mat('Dark facade metal',(.15,.17,.18),.32,.42)
 detail_rng=random.Random(871)
 def roof_details(x,y,w,d,h,facade):
     if h<9: return
@@ -112,16 +137,22 @@ for x in range(-4,4):
             w=random.uniform(6.4,9.0); d=random.uniform(6.4,9.0)
             facade=random.choice(facades)
             cube('Building',(px,py,h/2),(w,d,h),facade)
+            street_frontage(px,py,w,d,h)
             style=(x-y+int(dx))%3
             glazing=window_glass[style]
             for z in [1.6+2.1*k for k in range(max(0,int((h-2.3)/2.1)+1))]:
                 if style==0:
-                    cube('Ribbon glazing',(px,py,z),(w+.04,d+.04,.95),glazing)
+                    cube('Ribbon glazing',(px,py,z),(w+.026,d+.026,.95),glazing)
+                    if abs(px)<13 and py< -12:
+                        for side in (-1,1):
+                            for k in (-2,-1,0,1,2):
+                                cube('Ribbon mullion',(px+k*w/6,py+side*(d/2+.020),z),(.042,.028,.95),frame)
+                                cube('Ribbon mullion',(px+side*(w/2+.020),py+k*d/6,z),(.028,.042,.95),frame)
                 else:
                     for side in (-1,1):
                         for k in (-1,0,1):
-                            cube('Window',(px+k*w/3,py+side*(d/2+.025),z),(w*.24,.06,1.05),glazing)
-                            cube('Window',(px+side*(w/2+.025),py+k*d/3,z),(.06,d*.24,1.05),glazing)
+                            cube('Window',(px+k*w/3,py+side*(d/2+.006),z),(w*.24,.018,1.05),glazing)
+                            cube('Window',(px+side*(w/2+.006),py+k*d/3,z),(.018,d*.24,1.05),glazing)
                     if style==2:
                         cube('Floor trim',(px,py,z-1),(w+.12,d+.12,.13),frame)
             cube('Roof cap',(px,py,h+.12),(w+.15,d+.15,.24),roof)
@@ -141,11 +172,12 @@ for x in range(-4,4):
             h=detail_rng.uniform(4.5,13.5)
             facade=detail_rng.choice(facades)
             cube('Infill building',(px,py,h/2),(w,d,h),facade)
+            street_frontage(px,py,w,d,h)
             for z in [1.4+1.65*k for k in range(max(0,int((h-2)/1.65)+1))]:
                 for side in (-1,1):
                     for k in (-1,0,1):
-                        cube('Infill window',(px+k*w/3,py+side*(d/2+.025),z),(w*.22,.06,.82),glass)
-                        cube('Infill window',(px+side*(w/2+.025),py+k*d/3,z),(.06,d*.22,.82),glass)
+                        cube('Infill window',(px+k*w/3,py+side*(d/2+.006),z),(w*.22,.018,.82),glass)
+                        cube('Infill window',(px+side*(w/2+.006),py+k*d/3,z),(.018,d*.22,.82),glass)
             cube('Infill roof',(px,py,h+.12),(w+.1,d+.1,.2),roof)
             if detail_rng.random()<.65: roof_details(px,py,w,d,h,facade)
 # Mid/distant skyline, varied block sizes, staggered heights and roof forms.
@@ -188,11 +220,42 @@ for ix in range(-13,14):
                     cube('Outer glazing',(px,py,k*3),(w+.025,d+.025,.75),far_glass)
                 if h>24:
                     cube('Outer rooftop core',(px,py,h+1),(w*.48,d*.48,2),wall)
-# Small unbranded traffic elements establish street scale without textures.
+# Shared low-poly sedan meshes, wheels and glazed roof. All unbranded.
 traffic_rng=random.Random(130)
 car_paints=[mat('Ivory car paint',(.64,.65,.62),.15,.32),
             mat('Graphite car paint',(.07,.08,.09),.2,.28),
             mat('Muted red car paint',(.35,.035,.025),.2,.32)]
+rubber=mat('Tyre rubber',(.018,.019,.02),0,.72)
+hub=mat('Wheel alloy',(.35,.37,.40),.65,.33)
+headlamp=mat('Clear lamp',(.75,.78,.80),.18,.18)
+taillamp=mat('Red lamp',(.46,.025,.018),.14,.24)
+car_meshes={}
+def rounded_box(name,loc,dim,m,offset=.10):
+    key=(name,m.name)
+    if key not in car_meshes:
+        bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1)
+        bmesh.ops.bevel(bm,geom=list(bm.edges),offset=offset,segments=2,affect='EDGES')
+        mesh=bpy.data.meshes.new('Shared '+name+' '+m.name);bm.to_mesh(mesh);bm.free()
+        mesh.materials.append(m);mesh.update();car_meshes[key]=mesh
+    o=bpy.data.objects.new(name,car_meshes[key]);s.collection.objects.link(o);o.location=loc;o.scale=dim
+    return o
+def sedan(px,py,vertical,paint):
+    # Dimensions are in the same authored scale as the streets.
+    def local(x,y,z): return (px+x,py+y,z) if vertical else (px+y,py+x,z)
+    def box(name,x,y,z,w,d,h,m,rounded=False):
+        dims=(w,d,h) if vertical else (d,w,h)
+        return (rounded_box if rounded else cube)(name,local(x,y,z),dims,m)
+    box('Sedan lower body',0,0,.225,.50,1.13,.24,paint,True)
+    box('Sedan glazed cabin',0,-.05,.402,.39,.60,.20,glass,True)
+    box('Sedan roof',0,-.04,.505,.35,.42,.045,paint,True)
+    for y in (-.37,.37):
+        for side in (-1,1):
+            a=local(side*.235,y,.14); b=local(side*.283,y,.14)
+            beam(a,b,.116,rubber)
+            beam(local(side*.285,y,.14),local(side*.29,y,.14),.064,hub)
+    for side in (-1,1):
+        box('Headlamp',side*.17,.559,.244,.115,.026,.075,headlamp)
+        box('Tail lamp',side*.17,-.559,.244,.115,.026,.075,taillamp)
 for k in range(45):
     street=traffic_rng.choice([-100,-75,-50,-25,25,50,75,100])
     along=traffic_rng.uniform(-95,95)
@@ -200,10 +263,19 @@ for k in range(45):
     lane=traffic_rng.choice((-1.15,1.15))
     vertical=bool(k%2)
     px,py=(street+lane,along) if vertical else (along,street+lane)
-    dims=(.48,1.12,.19) if vertical else (1.12,.48,.19)
-    cube('Unbranded traffic body',(px,py,.19),dims,traffic_rng.choice(car_paints))
-    dims=(.38,.61,.15) if vertical else (.61,.38,.15)
-    cube('Traffic cabin',(px,py,.355),dims,glass)
+    sedan(px,py,vertical,traffic_rng.choice(car_paints))
+# Purposefully placed traffic on the approach, clear of the camera path.
+for px,py,paint in [(-1.40,-57,car_paints[0]),(1.38,-46,car_paints[1]),(-1.33,-34,car_paints[2]),(1.35,-18,car_paints[0])]:
+    sedan(px,py,True,paint)
+# Street lights use shared geometry; no added real-time light emitters or signs.
+pole=mat('Street furniture steel',(.20,.22,.23),.45,.44)
+fixture=mat('Lamp housing',(.50,.52,.51),.38,.35)
+for y in (-112,-92,-68,-43,-18):
+    for side in (-1,1):
+        x=side*3.2
+        beam((x,y,.1),(x,y,2.65),.058,pole)
+        beam((x,y,2.65),(x-side*.72,y,2.80),.045,pole)
+        cube('Lamp head',(x-side*.78,y,2.80),(.30,.15,.09),fixture)
 checkpoint('buildings and roads')
 bark=mat('Tree bark',(.12,.075,.035))
 leaves=[green,mat('Olive leaves',(.16,.25,.055)),mat('Deep leaves',(.045,.13,.035))]
@@ -286,8 +358,28 @@ bg=s.world.node_tree.nodes.get('Background'); sky=s.world.node_tree.nodes.new('S
 # aerial perspective in the compositor (no costly volumetric ray marching).
 wn=s.world.node_tree.nodes; wl=s.world.node_tree.links
 output=wn.get('World Output'); camera_bg=wn.new('ShaderNodeBackground')
-camera_bg.inputs['Color'].default_value=(.50,.66,.83,1)
-camera_bg.inputs['Strength'].default_value=.8
+# Camera-only procedural blue sky, with a pale horizon and gently
+# varying cloud cover. The physical Nishita world still lights the geometry.
+direction=wn.new('ShaderNodeTexCoord')
+axis=wn.new('ShaderNodeSeparateXYZ'); wl.new(direction.outputs['Normal'],axis.inputs[0])
+abs_z=wn.new('ShaderNodeMath'); abs_z.operation='ABSOLUTE'; wl.new(axis.outputs['Z'],abs_z.inputs[0])
+gradient=wn.new('ShaderNodeValToRGB')
+gradient.color_ramp.elements[0].position=0
+gradient.color_ramp.elements[0].color=(.64,.75,.84,1)
+gradient.color_ramp.elements[1].position=.85
+gradient.color_ramp.elements[1].color=(.12,.31,.59,1)
+wl.new(abs_z.outputs[0],gradient.inputs['Fac'])
+clouds=wn.new('ShaderNodeTexNoise'); clouds.inputs['Scale'].default_value=4.5
+clouds.inputs['Detail'].default_value=2.3; clouds.inputs['Roughness'].default_value=.60
+wl.new(direction.outputs['Normal'],clouds.inputs['Vector'])
+cloud_ramp=wn.new('ShaderNodeValToRGB')
+cloud_ramp.color_ramp.elements[0].position=.54; cloud_ramp.color_ramp.elements[0].color=(0,0,0,1)
+cloud_ramp.color_ramp.elements[1].position=.75; cloud_ramp.color_ramp.elements[1].color=(.44,.44,.44,1)
+wl.new(clouds.outputs['Fac'],cloud_ramp.inputs['Fac'])
+cloud_mix=wn.new('ShaderNodeMixRGB'); cloud_mix.inputs[2].default_value=(.80,.84,.87,1)
+wl.new(cloud_ramp.outputs['Color'],cloud_mix.inputs[0]); wl.new(gradient.outputs['Color'],cloud_mix.inputs[1])
+wl.new(cloud_mix.outputs[0],camera_bg.inputs['Color'])
+camera_bg.inputs['Strength'].default_value=.85
 light_path=wn.new('ShaderNodeLightPath'); mix=wn.new('ShaderNodeMixShader')
 wl.new(light_path.outputs['Is Camera Ray'],mix.inputs[0])
 wl.new(bg.outputs[0],mix.inputs[1]); wl.new(camera_bg.outputs[0],mix.inputs[2])
@@ -316,25 +408,71 @@ print('Blender version:', bpy.app.version_string, flush=True)
 s.render.resolution_x=540; s.render.resolution_y=960; s.render.resolution_percentage=100
 s.render.image_settings.file_format='PNG'; s.render.filepath=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else '/tmp/tokyo.png'
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-if len(args)>1 and args[1]=='--sequence':
-    folder=Path(args[0]).parent/'frames'; folder.mkdir(parents=True,exist_ok=True)
-    count=int(args[2]) if len(args)>2 else 5
+def place_camera(t,street=False):
+    if street:
+        cam.location=(-.32+.64*t,-66+24*t,.67)
+        target=Vector((0,0,23+8*t))
+        cam.data.lens=22
+        sun.rotation_euler=Vector((-.12,.54,-.84)).to_track_quat('-Z','Y').to_euler()
+        sun.data.energy=3.4; s.view_settings.exposure=.12
+    else:
+        a=math.radians(-53+24*t); radius=182-25*t
+        cam.location=(radius*math.cos(a),radius*math.sin(a),100-18*t)
+        target=Vector((0,0,25)); cam.data.lens=48
+        sun.rotation_euler=Vector((-.62,.44,-.60)).to_track_quat('-Z','Y').to_euler()
+        sun.data.energy=3.15; s.view_settings.exposure=-.18
+    cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
+def validate_street_camera(output):
+    # Sample the path, check clearance near the camera and central tower
+    # sightlines. This is a geometry test, not a full frustum/visual judgement.
+    positions=[]; clearance_hits=[]; blocked=[]
+    depsgraph=bpy.context.evaluated_depsgraph_get()
+    for i in range(31):
+        t=i/30; place_camera(t,True)
+        origin=cam.location.copy()
+        positions.append([round(v,4) for v in origin])
+        for direction in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)):
+            hit,loc,normal,index,obj,matrix=s.ray_cast(depsgraph,origin,Vector(direction),distance=.24)
+            if hit: clearance_hits.append({'sample':i,'object':obj.name,'distance':round((loc-origin).length,4)})
+        for target in (Vector((0,0,31)),Vector((0,0,64))):
+            delta=target-origin
+            hit,loc,normal,index,obj,matrix=s.ray_cast(depsgraph,origin,delta.normalized(),distance=delta.length)
+            if hit and max(abs(loc.x),abs(loc.y))>10:
+                blocked.append({'sample':i,'target':list(target),'object':obj.name,'location':list(loc)})
+    report={'sample_count':len(positions),'camera_positions':positions,'clearance_radius':.24,
+            'clearance_hits':clearance_hits,'tested_sightlines':len(positions)*2,'blocked_sightlines':blocked,
+            'passed':not clearance_hits and not blocked}
+    Path(output).parent.mkdir(parents=True,exist_ok=True)
+    (Path(output).parent/'camera-report.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+    print('Street camera geometry:',len(positions),'samples;',len(clearance_hits),'clearance hits;',len(blocked),'blocked sightlines',flush=True)
+    assert report['passed'], 'Street camera path clearance or sightline failed'
+def render_sequence(output,count,street=False):
+    folder=Path(output).parent/'frames'; folder.mkdir(parents=True,exist_ok=True)
     if not 2<=count<=60: raise ValueError('frame count must be 2..60')
     s.render.image_settings.file_format='WEBP'
     s.render.image_settings.quality=85
     names=[]
     for i in range(count):
-        t=i/(count-1); a=math.radians(-53+24*t); radius=182-25*t
-        cam.location=(radius*math.cos(a),radius*math.sin(a),100-18*t)
-        cam.rotation_euler=(Vector((0,0,25))-cam.location).to_track_quat('-Z','Y').to_euler()
+        t=i/(count-1); place_camera(t,street)
         name=f'frame-{i:04d}.webp'; s.render.filepath=str(folder/name)
         bpy.ops.render.render(write_still=True); names.append(name)
         if i==0:
             s.render.image_settings.file_format='PNG'
-            bpy.data.images['Render Result'].save_render(filepath=args[0], scene=s)
+            bpy.data.images['Render Result'].save_render(filepath=output, scene=s)
             s.render.image_settings.file_format='WEBP'
             s.render.image_settings.quality=85
     (folder/'manifest.json').write_text(json.dumps({'frames':names}),encoding='utf-8')
+if len(args)>1 and args[1]=='--check-street':
+    validate_street_camera(args[0])
+elif len(args)>1 and args[1] in ('--sequence','--street-sequence'):
+    count=int(args[2]) if len(args)>2 else 5
+    if args[1]=='--street-sequence': validate_street_camera(args[0])
+    render_sequence(args[0],count,street=args[1]=='--street-sequence')
+elif len(args)>1 and args[1]=='--street':
+    place_camera(float(args[2]) if len(args)>2 else 0,True)
+    checkpoint('street render start')
+    bpy.ops.render.render(write_still=True)
+    checkpoint('street render complete')
 else:
     checkpoint('render start')
     bpy.ops.render.render(write_still=True)

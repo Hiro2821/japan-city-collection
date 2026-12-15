@@ -17,8 +17,17 @@ jobs:
       - name: Render five-frame scroll prototype and first-frame poster
         run: mkdir -p output && blender -b -t 2 --python-exit-code 1 -P prerender/tokyo.py -- "$PWD/output/tokyo.png" --sequence 5
       - run: test -s output/tokyo.png
-      - run: cp prerender/preview.html output/index.html
-      - run: blender -b --python-exit-code 1 -P prerender/inspect_render.py -- output
+      - name: Render separate three-frame street approach
+        run: mkdir -p output/street && blender -b -t 2 --python-exit-code 1 -P prerender/tokyo.py -- "$PWD/output/street/tokyo.png" --street-sequence 3
+      - run: |
+          cp prerender/preview.html output/index.html
+          cp prerender/preview.html output/street/index.html
+          test -s output/street/tokyo.png
+          test -s output/street/camera-report.json
+      - name: Inspect aerial and street image integrity
+        run: |
+          blender -b --python-exit-code 1 -P prerender/inspect_render.py -- output 5
+          blender -b --python-exit-code 1 -P prerender/inspect_render.py -- output/street 3
       - name: Browser regression on the rendered frames
         run: |
           python -m venv /tmp/tokyo-browser
@@ -29,6 +38,7 @@ jobs:
             /tmp/tokyo-browser/bin/python -m playwright install --with-deps chromium
           fi
           /tmp/tokyo-browser/bin/python prerender/test_preview.py output
+          /tmp/tokyo-browser/bin/python prerender/test_preview.py output/street
       - uses: actions/upload-artifact@v4
         if: always()
         with:
