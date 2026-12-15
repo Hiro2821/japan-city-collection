@@ -1,5 +1,5 @@
 """Tokyo pre-render prototype. Run: blender -b -t 2 -P prerender/tokyo.py -- /tmp/tokyo.png"""
-import bpy, math, random, sys, json, time
+import bpy, bmesh, math, random, sys, json, time
 from pathlib import Path
 from mathutils import Vector
 started=time.monotonic()
@@ -74,6 +74,18 @@ for x in range(-4,4):
 checkpoint('buildings and roads')
 bark=mat('Tree bark',(.12,.075,.035))
 leaves=[green,mat('Olive leaves',(.16,.25,.055)),mat('Deep leaves',(.045,.13,.035))]
+leaf_meshes={}
+def crown(radius,loc,m):
+    if m.name not in leaf_meshes:
+        mesh=bpy.data.meshes.new('Shared crown '+m.name)
+        bm=bmesh.new()
+        bmesh.ops.create_icosphere(bm,subdivisions=2,radius=1)
+        bm.to_mesh(mesh); bm.free()
+        mesh.materials.append(m)
+        for poly in mesh.polygons: poly.use_smooth=True
+        leaf_meshes[m.name]=mesh
+    o=bpy.data.objects.new('Tree crown',leaf_meshes[m.name])
+    s.collection.objects.link(o); o.location=loc; o.scale=(radius,radius,radius)
 cube('Park lawn',(0,0,.07),(19,19,.14),green)
 for i in range(36):
     a=i*math.tau/36; r=random.uniform(13,23); x,y=r*math.cos(a),r*math.sin(a)
@@ -81,9 +93,7 @@ for i in range(36):
     h=random.uniform(2.8,4.6)
     beam((x,y,0),(x,y,h),.16,bark)
     for j in range(4):
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=random.uniform(.9,1.6),location=(x+random.uniform(-.8,.8),y+random.uniform(-.8,.8),h+random.uniform(-.4,.8)))
-        o=bpy.context.object; o.data.materials.append(random.choice(leaves))
-        for poly in o.data.polygons: poly.use_smooth=True
+        crown(random.uniform(.9,1.6),(x+random.uniform(-.8,.8),y+random.uniform(-.8,.8),h+random.uniform(-.4,.8)),random.choice(leaves))
 checkpoint('vegetation')
 levels=[(0,9),(6,7.5),(12,6),(18,4.8),(25,3.6),(32,2.7),(40,2),(47,1.5),(54,1.1),(59,.75),(64,.45)]
 def corners(z,r): return [(r,r,z),(-r,r,z),(-r,-r,z),(r,-r,z)]
