@@ -3,12 +3,88 @@
 <style>body{margin:0;background:#111;color:white;font:16px system-ui}main{height:400vh}figure{position:sticky;top:0;height:100vh;height:100svh;margin:0;display:grid;place-items:center;overflow:hidden}canvas{width:100%;height:100%;object-fit:cover}figcaption{position:absolute;bottom:2rem;left:1rem;text-shadow:0 1px 8px black}#status{font-size:12px}</style>
 <main><figure><canvas id="view" width="540" height="960" aria-label="東京の都市映像"></canvas><figcaption>TOKYO<br><span id="status" role="status">Loading…</span></figcaption></figure></main>
 <script>
-(async()=>{const c=document.querySelector('#view'),ctx=c.getContext('2d'),status=document.querySelector('#status');let urls;
-try{const r=await fetch('frames/manifest.json');if(!r.ok)throw Error();const m=await r.json();if(!Array.isArray(m.frames)||!m.frames.length||m.frames.length>300||!m.frames.every(x=>typeof x==='string'&&/^frame-[0-9]+\.webp$/.test(x)))throw Error();urls=m.frames.map(x=>'frames/'+x)}catch{urls=['tokyo.png']}
-const cache=new Map(),pending=new Map(),failed=new Set();const still=new Image();still.onload=()=>{if(shown<0){c.width=still.naturalWidth;c.height=still.naturalHeight;ctx.drawImage(still,0,0);status.textContent='Still preview';if(urls.length===1)c.dataset.state='poster'}};still.src='tokyo.png';let wanted=0,shown=-1,raf=0;
-function load(i){if(i<0||i>=urls.length||cache.has(i)||failed.has(i)||pending.has(i)||pending.size>=5)return;const im=new Image();pending.set(i,im);im.onload=()=>{pending.delete(i);cache.set(i,im);if(i===wanted||(shown<0&&Math.abs(i-wanted)<=2))draw(i);for(const k of cache.keys())if(Math.abs(k-wanted)>6&&k!==shown)cache.delete(k);schedule()};im.onerror=()=>{pending.delete(i);failed.add(i);if(i===wanted)unavailable();schedule()};im.src=urls[i]}
-function unavailable(){c.dataset.state='unavailable';status.textContent=shown<0?'Still preview / frame unavailable':'Frame unavailable — retaining last frame'}
-function draw(i){const im=cache.get(i);if(!im)return;if(c.width!==im.naturalWidth||c.height!==im.naturalHeight){c.width=im.naturalWidth;c.height=im.naturalHeight}ctx.drawImage(im,0,0);shown=i;c.dataset.frame=String(i);c.dataset.state=urls.length===1?'poster':'ready';status.textContent=urls.length===1?'Still preview':Math.round(i/(urls.length-1)*100)+'%'}
-function update(){raf=0;const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);wanted=Math.round(Math.max(0,Math.min(1,scrollY/max))*(urls.length-1));c.dataset.target=String(wanted);if(failed.has(wanted))unavailable();else if(cache.has(wanted)&&(shown!==wanted||c.dataset.state!=='ready'))draw(wanted);load(wanted);for(let d=1;d<=2;d++){load(wanted+d);load(wanted-d)}}
-function schedule(){if(!raf)raf=requestAnimationFrame(update)}addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);update()})();
+(async()=>{
+  const c=document.querySelector('#view'),ctx=c.getContext('2d'),status=document.querySelector('#status');
+  let urls, staticOnly=false;
+  try {
+    const r=await fetch('frames/manifest.json');
+    if(!r.ok)throw Error('Manifest HTTP');
+    const m=await r.json();
+    if(!Array.isArray(m.frames)||m.frames.length<2||m.frames.length>300||
+       !m.frames.every((x,i)=>x==='frame-'+String(i).padStart(4,'0')+'.webp'))throw Error('Manifest format');
+    urls=m.frames.map(x=>'frames/'+x);
+  } catch {
+    // The sequence always starts with this known WebP. PNG is reserved for
+    // a second-level failure, so ordinary visits never download the large PNG.
+    staticOnly=true; urls=['frames/frame-0000.webp'];
+  }
+  const cache=new Map(),pending=new Map(),failed=new Set();
+  let wanted=0,shown=-1,raf=0,pngStarted=false;
+  function paint(im){
+    if(c.width!==im.naturalWidth||c.height!==im.naturalHeight){
+      c.width=im.naturalWidth;c.height=im.naturalHeight;
+    }
+    ctx.drawImage(im,0,0);
+  }
+  function emergencyPoster(){
+    if(pngStarted)return;
+    pngStarted=true;
+    const im=new Image();
+    im.onload=()=>{
+      if(shown>=0)return;
+      paint(im);
+      c.dataset.state=staticOnly?'poster':'unavailable';
+      status.textContent='Still preview';
+    };
+    im.onerror=()=>{
+      if(shown<0){c.dataset.state='unavailable';status.textContent='Preview unavailable'}
+    };
+    im.src='tokyo.png';
+  }
+  function unavailable(){
+    c.dataset.state='unavailable';
+    status.textContent=shown<0?'Frame unavailable':'Frame unavailable — retaining last frame';
+  }
+  function draw(i){
+    const im=cache.get(i);
+    if(!im)return;
+    paint(im);shown=i;c.dataset.frame=String(i);
+    c.dataset.state=staticOnly?'poster':'ready';
+    status.textContent=staticOnly?'Still preview':Math.round(i/(urls.length-1)*100)+'%';
+  }
+  function load(i){
+    if(i<0||i>=urls.length||cache.has(i)||failed.has(i)||pending.has(i)||pending.size>=5)return;
+    const im=new Image();pending.set(i,im);
+    im.onload=()=>{
+      pending.delete(i);cache.set(i,im);
+      if(i===wanted||(shown<0&&(i===0||Math.abs(i-wanted)<=2)))draw(i);
+      for(const k of cache.keys())if(Math.abs(k-wanted)>6&&k!==shown)cache.delete(k);
+      schedule();
+    };
+    im.onerror=()=>{
+      pending.delete(i);failed.add(i);
+      if(i===wanted)unavailable();
+      if(i===0&&shown<0)emergencyPoster();
+      schedule();
+    };
+    im.src=urls[i];
+  }
+  function update(){
+    raf=0;
+    const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+    wanted=Math.round(Math.max(0,Math.min(1,scrollY/max))*(urls.length-1));
+    c.dataset.target=String(wanted);
+    if(failed.has(wanted)){
+      // A valid static PNG fallback must remain in poster state.
+      if(!(staticOnly&&c.dataset.state==='poster'))unavailable();
+    } else if(cache.has(wanted)&&(shown!==wanted||c.dataset.state!==(staticOnly?'poster':'ready')))draw(wanted);
+    load(wanted);
+    for(let d=1;d<=2;d++){load(wanted+d);load(wanted-d)}
+    if(shown<0)load(0);
+  }
+  function schedule(){if(!raf)raf=requestAnimationFrame(update)}
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('resize',schedule);
+  update();
+})();
 </script></html>

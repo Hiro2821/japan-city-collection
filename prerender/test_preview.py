@@ -42,7 +42,8 @@ try:
         try:
             for width,height in [(390,844),(820,1180)]:
                 page = browser.new_page(viewport={'width':width,'height':height}, device_scale_factor=2, is_mobile=True, has_touch=True)
-                errors=[]
+                errors=[]; image_requests=[]
+                page.on('request',lambda request: image_requests.append(request.url) if request.resource_type=='image' else None)
                 page.on('pageerror', lambda error: errors.append(str(error)))
                 page.goto(url, wait_until='domcontentloaded')
                 hashes=[]; seek_ms=[]
@@ -54,7 +55,8 @@ try:
                 assert hashes[0]==hashes[-1] and hashes[1]==hashes[3]
                 assert len(set(hashes))==3, 'Distinct scroll frames expected'
                 assert not errors, errors
-                report['scenarios'].append({'viewport':[width,height],'indices':indices,'distinct_frames':3,'seek_ms_including_canvas_hash':seek_ms,'reverse_hash_match':True,'page_errors':errors})
+                assert not any(u.endswith('/tokyo.png') for u in image_requests), image_requests
+                report['scenarios'].append({'viewport':[width,height],'indices':indices,'distinct_frames':3,'seek_ms_including_canvas_hash':seek_ms,'reverse_hash_match':True,'png_downloads':0,'page_errors':errors})
                 page.close()
             # Fail a single middle frame: keep the last valid frame, don't retry forever,
             # and recover when scrolling to an available one.
@@ -80,14 +82,31 @@ try:
             page.close()
             page=browser.new_page(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
             page.route('**/frames/manifest.json',lambda route: route.fulfill(status=500,body='unavailable'))
-            errors=[]; page.on('pageerror',lambda error: errors.append(str(error)))
+            errors=[]; requests=[]; page.on('pageerror',lambda error: errors.append(str(error)))
+            page.on('request',lambda request:requests.append(request.url))
             page.goto(url); page.wait_for_function("document.querySelector('#view').dataset.state === 'poster'")
             assert not errors, errors
-            report['scenarios'].append({'manifest_failure':'poster','page_errors':errors})
+            assert not any(u.endswith('/tokyo.png') for u in requests), requests
+            report['scenarios'].append({'manifest_failure':'webp poster','png_downloads':0,'page_errors':errors})
+            page.close()
+            page=browser.new_page(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
+            page.route('**/frames/manifest.json',lambda route: route.fulfill(status=500,body='unavailable'))
+            page.route('**/frames/frame-0000.webp',lambda route: route.abort())
+            requests=[]; errors=[]
+            page.on('request',lambda request:requests.append(request.url))
+            page.on('pageerror',lambda error:errors.append(str(error)))
+            page.goto(url); page.wait_for_function("document.querySelector('#view').dataset.state === 'poster'")
+            assert sum(u.endswith('/tokyo.png') for u in requests)==1, requests
+            assert not errors,errors
+            report['scenarios'].append({'manifest_and_webp_failure':'emergency PNG','png_downloads':1,'page_errors':errors})
             page.close()
         finally:
             browser.close()
     report['passed']=True
+except Exception as exc:
+    report['passed']=False
+    report['failure']={'type':type(exc).__name__,'message':str(exc)}
+    raise
 finally:
     (root/'browser-report.json').write_text(json.dumps(report,indent=2))
     server.shutdown()

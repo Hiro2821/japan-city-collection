@@ -47,5 +47,5 @@ total=sum(r['bytes'] for r in report)
 if manifest.exists():
     assert len(report)==len(names)
     assert total<=1_500_000, 'Prototype sequence exceeds 1.5 MB'
-(root/'quality-report.json').write_text(json.dumps(dict(images=report,transitions=transitions,total_bytes=total,poster_bytes=poster.stat().st_size,delivery_image_bytes=total+poster.stat().st_size if manifest.exists() else total),indent=2))
+(root/'quality-report.json').write_text(json.dumps(dict(images=report,transitions=transitions,total_bytes=total,poster_bytes=poster.stat().st_size,normal_scroll_image_bytes=total,first_webp_bytes=report[0]['bytes'] if manifest.exists() else None,emergency_png_bytes=poster.stat().st_size,delivery_image_bytes=total+poster.stat().st_size if manifest.exists() else total),indent=2))
 print('Image integrity checks passed')

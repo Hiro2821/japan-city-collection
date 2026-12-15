@@ -13,9 +13,9 @@ async function run(failFrame,failManifest){
   function settle(){let n=0;while(queue.length){if(++n>200)throw Error('scheduler loop');queue.shift()()}}
   function scroll(p){ctx.scrollY=3000*p;listeners.scroll();settle()}
   settle();
-  if(failManifest){assert.equal(canvas.dataset.state,'poster');assert.equal(drawn,'tokyo.png');return}
-  assert.equal(canvas.dataset.frame,'0');
+  if(failManifest){assert.equal(canvas.dataset.state,'poster');assert.equal(drawn,failFrame==='frames/frame-0000.webp'?'tokyo.png':'frames/frame-0000.webp');assert.equal(loads['tokyo.png']||0,failFrame==='frames/frame-0000.webp'?1:0);return}
+  assert.equal(canvas.dataset.frame,'0');assert.equal(loads['tokyo.png']||0,0);
   if(failFrame){scroll(.5);assert.equal(canvas.dataset.state,'unavailable');assert.equal(canvas.dataset.frame,'0');scroll(1);assert.equal(canvas.dataset.frame,'4');scroll(.5);assert.equal(canvas.dataset.frame,'4');assert.equal(canvas.dataset.state,'unavailable');assert.equal(loads[failFrame],1)}
   else for(let i of [2,4,2,0]){scroll(i/4);assert.equal(canvas.dataset.frame,String(i));assert.equal(canvas.dataset.state,'ready')}
 }
-(async()=>{await run();await run('frames/frame-0002.webp');await run(null,true);console.log('3 simulated-DOM scenarios passed; not real browser')})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{await run();await run('frames/frame-0002.webp');await run(null,true);await run('frames/frame-0000.webp',true);console.log('4 simulated-DOM scenarios passed; not real browser')})().catch(e=>{console.error(e);process.exitCode=1});

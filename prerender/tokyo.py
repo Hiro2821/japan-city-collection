@@ -13,6 +13,18 @@ def mat(name,c,metal=0,rough=.6):
     p=m.node_tree.nodes.get('Principled BSDF'); p.inputs['Base Color'].default_value=(*c,1); p.inputs['Metallic'].default_value=metal; p.inputs['Roughness'].default_value=rough
     return m
 con=mat('Concrete',(.28,.30,.31)); glass=mat('Glass',(.065,.13,.19),.45,.24); road=mat('Asphalt',(.045,.05,.056)); green=mat('Foliage',(.055,.15,.035)); red=mat('Tower vermilion',(.57,.038,.012),.13,.42); white=mat('Tower white',(.66,.68,.65))
+def tone_variation(material, lo, hi):
+    # Object-level variation keeps materials inexpensive while avoiding identical
+    # glazing and concrete colors across thousands of authored instances.
+    nodes=material.node_tree.nodes; links=material.node_tree.links
+    shader=nodes.get('Principled BSDF')
+    rgb=tuple(shader.inputs['Base Color'].default_value[:3])
+    info=nodes.new('ShaderNodeObjectInfo')
+    ramp=nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color=(*(v*lo for v in rgb),1)
+    ramp.color_ramp.elements[1].color=(*(min(1,v*hi) for v in rgb),1)
+    links.new(info.outputs['Random'],ramp.inputs['Fac'])
+    links.new(ramp.outputs['Color'],shader.inputs['Base Color'])
 def surface_variation(material, scale, strength, distance):
     nodes=material.node_tree.nodes; links=material.node_tree.links
     noise=nodes.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value=scale
@@ -54,12 +66,44 @@ facades=[con,mat('Warm stone',(.40,.32,.24)),mat('Pale concrete',(.53,.51,.46)),
 roof=mat('Roof membrane',(.16,.17,.18))
 frame=mat('Window mullions',(.19,.20,.21),.35,.42)
 window_glass=[glass,mat('Blue grey glazing',(.12,.20,.26),.45,.26),mat('Warm grey glazing',(.23,.22,.19),.35,.30)]
+# Distinct material palettes for weathered stone, dark glazing and rooftop
+# services; per-object tint variation is deterministic for a fixed scene.
+for m in facades+[roof]: tone_variation(m,.80,1.13)
+for m in window_glass: tone_variation(m,.66,1.22)
+service=mat('Roof HVAC casing',(.34,.37,.39),.3,.54)
+roof_dark=mat('Roof mechanical grille',(.07,.08,.085),.45,.46)
+street_rng=random.Random(64)
 for i in range(-4,5):
     for j in range(-4,4):
         for k in range(3):
             q=j*25+6+k*5
             cube('Lane marking',(i*25,q,.065),(.12,2,.02),marking)
             cube('Lane marking',(q,i*25,.075),(2,.12,.02),marking)
+# Visible crosswalks, painted stop bars, curbs and sidewalk strips. Keep the
+# central park road reservation clear of painted markings beneath the tower.
+for i in range(-3,4):
+    for j in range(-3,4):
+        if abs(i)<=1 and abs(j)<=1: continue
+        x,y=i*25,j*25
+        for side in (-1,1):
+            for lane in range(-2,3):
+                cube('Crosswalk',(x+side*3.5,y+lane*.72,.084),(.75,.31,.022),marking)
+                cube('Crosswalk',(x+lane*.72,y+side*3.5,.086),(.31,.75,.022),marking)
+for i in range(-4,5):
+    for side in (-1,1):
+        cube('Raised curb',(i*25+side*2.83,0,.062),(.22,240,.14),paving)
+        cube('Raised curb',(0,i*25+side*2.83,.065),(240,.22,.14),paving)
+detail_rng=random.Random(871)
+def roof_details(x,y,w,d,h,facade):
+    if h<9: return
+    # Low parapets, mechanical plant and equipment grilles add rooftop scale.
+    for side in (-1,1):
+        cube('Parapet',(x,y+side*(d/2-.15),h+.39),(w,.18,.52),facade)
+        cube('Parapet',(x+side*(w/2-.15),y,h+.39),(.18,d,.52),facade)
+    for off in (-.24,.24):
+        px=x+w*off; py=y-d*.23
+        cube('Mechanical plant',(px,py,h+.56),(w*.20,d*.22,.75),service)
+        cube('Vent grille',(px,py,h+.95),(w*.16,d*.18,.06),roof_dark)
 for x in range(-4,4):
     for y in range(-4,4):
         if abs(x+.5)<1 and abs(y+.5)<1: continue
@@ -83,15 +127,45 @@ for x in range(-4,4):
             cube('Roof cap',(px,py,h+.12),(w+.15,d+.15,.24),roof)
             if h>18:
                 cube('Roof service core',(px+w*.16,py,h+.85),(w*.32,d*.35,1.7),facade)
+            if detail_rng.random()<.74: roof_details(px,py,w,d,h,facade)
             if h>28:
                 cube('Upper setback',(px,py,h+2),(w*.65,d*.65,4),facade)
                 cube('Upper glazing',(px,py,h+2),(w*.65+.04,d*.65+.04,1.2),glass)
+        # Smaller residential and mixed-use infill occupy the empty parcels;
+        # their lower massing leaves breathing room around the landmark.
+        for dx,dy in [(-5,5),(5,-5)]:
+            if detail_rng.random()<.22: continue
+            px=(x+.5)*25+dx+detail_rng.uniform(-.7,.7)
+            py=(y+.5)*25+dy+detail_rng.uniform(-.7,.7)
+            w=detail_rng.uniform(5.1,7.5); d=detail_rng.uniform(5.0,7.6)
+            h=detail_rng.uniform(4.5,13.5)
+            facade=detail_rng.choice(facades)
+            cube('Infill building',(px,py,h/2),(w,d,h),facade)
+            for z in [1.4+1.65*k for k in range(max(0,int((h-2)/1.65)+1))]:
+                for side in (-1,1):
+                    for k in (-1,0,1):
+                        cube('Infill window',(px+k*w/3,py+side*(d/2+.025),z),(w*.22,.06,.82),glass)
+                        cube('Infill window',(px+side*(w/2+.025),py+k*d/3,z),(.06,d*.22,.82),glass)
+            cube('Infill roof',(px,py,h+.12),(w+.1,d+.1,.2),roof)
+            if detail_rng.random()<.65: roof_details(px,py,w,d,h,facade)
 # Mid/distant skyline, varied block sizes, staggered heights and roof forms.
 # Separate RNG preserves the near district's deterministic layout.
 far_rng=random.Random(193)
 far_walls=[mat('Distance limestone',(.35,.37,.38)),mat('Distance blue grey',(.25,.30,.34)),mat('Distance warm grey',(.38,.35,.32))]
 far_glass=mat('Distance glazing',(.19,.25,.29),.18,.4)
-far_roof=mat('Distance roofs',(.28,.30,.32))
+far_roof=mat('Distance roofs',(.24,.26,.28))
+for m in far_walls+[far_roof,far_glass]: tone_variation(m,.76,1.18)
+# Continue the road grid beyond the near district rather than leave an empty
+# unbroken gray plane. Stop short of the foreground to avoid z-fighting.
+for i in range(-13,14):
+    q=i*34
+    if abs(i)>4:
+        cube('Outer boulevard',(q,0,-.035),(5.5,920,.08),road)
+        cube('Outer boulevard',(0,q,-.033),(920,5.5,.08),road)
+    else:
+        for side in (-1,1):
+            cube('Outer boulevard tail',(q,side*295,-.035),(5.5,350,.08),road)
+            cube('Outer boulevard tail',(side*295,q,-.033),(350,5.5,.08),road)
 for ix in range(-13,14):
     for iy in range(-13,14):
         if max(abs(ix),abs(iy))<=4: continue
@@ -141,10 +215,16 @@ def crown(radius,loc,m):
         bmesh.ops.create_icosphere(bm,subdivisions=2,radius=1)
         bm.to_mesh(mesh); bm.free()
         mesh.materials.append(m)
+        # Shared, irregular tree crowns preserve render efficiency. Leaf color
+        # and silhouette are procedural, not external image assets.
+        for v in mesh.vertices:
+            q=v.co; scale=1+.10*math.sin(q.x*13+q.y*9+q.z*17)+.08*math.cos(q.y*18-q.z*11)
+            v.co*=scale
+        mesh.update()
         for poly in mesh.polygons: poly.use_smooth=True
         leaf_meshes[m.name]=mesh
     o=bpy.data.objects.new('Tree crown',leaf_meshes[m.name])
-    s.collection.objects.link(o); o.location=loc; o.scale=(radius,radius,radius)
+    s.collection.objects.link(o); o.location=loc; o.scale=(radius,radius*.85,radius*1.05)
 cube('Park lawn',(0,0,.095),(23,23,.18),green)
 plaza=mat('Plaza stone',(.39,.38,.34))
 cube('Tower plaza',(0,0,.22),(10,10,.13),plaza)
@@ -161,6 +241,16 @@ for i in range(36):
     beam((x,y,0),(x,y,h),.16,bark)
     for j in range(4):
         crown(random.uniform(.9,1.6),(x+random.uniform(-.8,.8),y+random.uniform(-.8,.8),h+random.uniform(-.4,.8)),random.choice(leaves))
+street_trees=random.Random(91)
+for x in range(-3,4):
+    for y in range(-3,4):
+        if abs(x)<=1 and abs(y)<=1: continue
+        for side in (-1,1):
+            px=x*25+side*3.5; py=y*25+street_trees.uniform(7,17)
+            h=street_trees.uniform(1.8,2.6)
+            beam((px,py,.05),(px,py,h),.10,bark)
+            for j in range(3):
+                crown(street_trees.uniform(.58,.90),(px+street_trees.uniform(-.3,.3),py+street_trees.uniform(-.35,.35),h+street_trees.uniform(-.2,.5)),street_trees.choice(leaves))
 checkpoint('vegetation')
 levels=[(0,9),(6,7.5),(12,6),(18,4.8),(25,3.6),(32,2.7),(40,2),(47,1.5),(54,1.1),(59,.75),(64,.45)]
 def corners(z,r): return [(r,r,z),(-r,r,z),(-r,-r,z),(r,-r,z)]
@@ -188,10 +278,31 @@ checkpoint('tower')
 bpy.ops.object.light_add(type='SUN',location=(0,0,80))
 sun=bpy.context.object
 sun.rotation_euler=Vector((-.62,.44,-.60)).to_track_quat('-Z','Y').to_euler()
-sun.data.energy=2.6; sun.data.angle=math.radians(2.5)
-s.view_settings.view_transform='AgX'; s.view_settings.exposure=-.25
+sun.data.energy=3.15; sun.data.angle=math.radians(1.1)
+s.view_settings.view_transform='AgX'; s.view_settings.exposure=-.18; s.view_settings.look='AgX - Medium High Contrast'
 s.world=bpy.data.worlds.new('Sky'); s.world.use_nodes=True
-bg=s.world.node_tree.nodes.get('Background'); sky=s.world.node_tree.nodes.new('ShaderNodeTexSky'); sky.sky_type='MULTIPLE_SCATTERING' if bpy.app.version >= (5,0,0) else 'NISHITA'; sky.sun_elevation=math.radians(38); sky.sun_rotation=math.radians(325); sky.sun_disc=False; s.world.node_tree.links.new(sky.outputs['Color'],bg.inputs['Color']); bg.inputs['Strength'].default_value=.35
+bg=s.world.node_tree.nodes.get('Background'); sky=s.world.node_tree.nodes.new('ShaderNodeTexSky'); sky.sky_type='MULTIPLE_SCATTERING' if bpy.app.version >= (5,0,0) else 'NISHITA'; sky.sun_elevation=math.radians(38); sky.sun_rotation=math.radians(325); sky.sun_disc=False; s.world.node_tree.links.new(sky.outputs['Color'],bg.inputs['Color']); bg.inputs['Strength'].default_value=.30
+# Separate the camera backdrop from physical sky illumination. Add depth-based
+# aerial perspective in the compositor (no costly volumetric ray marching).
+wn=s.world.node_tree.nodes; wl=s.world.node_tree.links
+output=wn.get('World Output'); camera_bg=wn.new('ShaderNodeBackground')
+camera_bg.inputs['Color'].default_value=(.50,.66,.83,1)
+camera_bg.inputs['Strength'].default_value=.8
+light_path=wn.new('ShaderNodeLightPath'); mix=wn.new('ShaderNodeMixShader')
+wl.new(light_path.outputs['Is Camera Ray'],mix.inputs[0])
+wl.new(bg.outputs[0],mix.inputs[1]); wl.new(camera_bg.outputs[0],mix.inputs[2])
+wl.new(mix.outputs[0],output.inputs['Surface'])
+s.world.mist_settings.start=180
+s.world.mist_settings.depth=380
+s.world.mist_settings.falloff='LINEAR'
+s.view_layers[0].use_pass_mist=True
+s.use_nodes=True
+cn=s.node_tree.nodes; cl=s.node_tree.links; cn.clear()
+render_layers=cn.new('CompositorNodeRLayers'); composite=cn.new('CompositorNodeComposite')
+factor=cn.new('CompositorNodeMath'); factor.operation='MULTIPLY'; factor.inputs[1].default_value=.42
+haze=cn.new('CompositorNodeMixRGB'); haze.blend_type='MIX'; haze.inputs[2].default_value=(.42,.54,.67,1)
+cl.new(render_layers.outputs['Mist'],factor.inputs[0]); cl.new(factor.outputs[0],haze.inputs[0])
+cl.new(render_layers.outputs['Image'],haze.inputs[1]); cl.new(haze.outputs[0],composite.inputs['Image'])
 bpy.ops.object.camera_add(location=(110,-145,100)); cam=bpy.context.object; cam.rotation_euler=(Vector((0,0,25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=48; s.camera=cam
 s.render.engine='CYCLES'; s.cycles.samples=48; s.cycles.use_denoising=bpy.app.version >= (5,0,0)
 # Distribution builds may expose no explicit denoiser enum. Preserve the
