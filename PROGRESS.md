@@ -12,7 +12,7 @@
 - 容量目安は5.1〜6MB（v18静止画85,004 bytes〜100KB/枚からの推定、実測ではない）。初回3枚取得（先頭+次2枚）、同時5要求と前後2枚を維持し、実測総容量7.5MB以内を配信目標に検査。全60枚のデコード・SHA・カメラ/設定整合、連続差分・容量、6枚の代表画像、v18色調の近接視点比較、実画像のスクロール往復・障害回帰、Chromium冷起動測定（無制限ループバック／10Mbps下り・100ms遅延模擬、390×844/820×1180）をレポート化する。
 - 成果物の検証：Actionsの `tokyo-blue-hour-60` artifactから全画像・`quality-report.json`・`browser-report.json`・`initial-load-report.json`・`representatives.jpg`を実取得、ZIP digest照合、代表画像を目視し、実測を追記すること。合成素材の結果やActions successのみでは合格としない。
 - 公開先は既存の所有者専用プレビュー https://tokyo-prerender-trial-20261216.acousticechidna32.chatgpt.site （Site ID `appgprj_6b22221a816c8191bac643a507ef91c2`）を更新する。60枚ZIPを検証するまでは既存v18/v17試作の配信を維持し、完了前に新連番公開と報告しない。iPhone確認は同アカウントでSafariから開き、ゆっくり／急速に往復スクロール、初期表示・通信復帰・連続性を確認。
-- レンダリング・計測・公開は現在実行準備中。未完了に対して架空の実測値を記載しない。
+- 実装 `34d6a48`。Actions [run 49728711865](https://github.com/Hiro2821/japan-city-collection/actions/runs/49728711865) の12レンダージョブが起動（進行中）。別の既存プレビュー回帰run `49728711759` は成功。ローカルBlender 4.3.2 CPU 8 threadsで60枚中のフレーム22を実生成・目視（同一照明96 samples、103.415秒、仕上げ0.815秒、WebP 85,534 bytes、平均輝度0.17331）。v18静止画の色調と近いことを確認。画像：[local-frame-0022.webp](docs/prerender-evidence/v19/local-frame-0022.webp) SHA-256 `6149e5a9b451f5ab6ed4d523608e8796e5b90b2eb82aeb26dc2dfd975dcab41a`・[local-frame-report.json](docs/prerender-evidence/v19/local-frame-report.json)。共通仕上げ関数はv18出力とバイト一致の回帰確認済み、合成60枚による組み立てテスト成功（実画像品質の証拠ではない）。CIの60枚組み立て・初期ロード測定・公開は進行中で未完了。
 
 ## 事前レンダリング試作 — 東京 v18（2026-12-16）
 
