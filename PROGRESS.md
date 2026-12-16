@@ -3,7 +3,7 @@
 進行管理の正本。進捗・未完了工程・コミット SHA・テスト結果はこのファイルに記録し続ける。
 事実と未確認を区別して書くこと（未確認のものは「未確認」と明記する）。
 
-最終更新：2026-12-16（ChatGPT、東京 v19 ブルーアワー60枚連番生成着手）
+最終更新：2026-12-16（ChatGPT、東京 v19 代表画像目視・容量実測追記）
 
 ## 事前レンダリング試作 — 東京 v19（2026-12-16）
 
@@ -13,6 +13,9 @@
 - 成果物の検証：Actionsの `tokyo-blue-hour-60` artifactから全画像・`quality-report.json`・`browser-report.json`・`initial-load-report.json`・`representatives.jpg`を実取得、ZIP digest照合、代表画像を目視し、実測を追記すること。合成素材の結果やActions successのみでは合格としない。
 - 公開先は既存の所有者専用プレビュー https://tokyo-prerender-trial-20261216.acousticechidna32.chatgpt.site （Site ID `appgprj_6b22221a816c8191bac643a507ef91c2`）を更新する。60枚ZIPを検証するまでは既存v18/v17試作の配信を維持し、完了前に新連番公開と報告しない。Site更新用の [stage_review_site.py](docs/prerender-evidence/v19/stage_review_site.py) を準備・合成fixtureで検査済み。実物の全SHA・容量・ブラウザ/初期ロード合格を確認した後、同Siteの最新ソースに実行してv19夜景ページを追加する。iPhone確認は同アカウントでSafariから開き、ゆっくり／急速に往復スクロール、初期表示・通信復帰・連続性を確認。
 - 実装 `34d6a48`。Actions [run 49728711865](https://github.com/Hiro2821/japan-city-collection/actions/runs/49728711865) の12レンダージョブが起動（進行中）。別の既存プレビュー回帰run `49728711759` は成功。ローカルBlender 4.3.2 CPU 8 threadsで60枚中のフレーム22を実生成・目視（同一照明96 samples、103.415秒、仕上げ0.815秒、WebP 85,534 bytes、平均輝度0.17331）。v18静止画の色調と近いことを確認。画像：[local-frame-0022.webp](docs/prerender-evidence/v19/local-frame-0022.webp) SHA-256 `6149e5a9b451f5ab6ed4d523608e8796e5b90b2eb82aeb26dc2dfd975dcab41a`・[local-frame-report.json](docs/prerender-evidence/v19/local-frame-report.json)。共通仕上げ関数はv18出力とバイト一致の回帰確認済み、合成60枚による組み立てテスト成功（実画像品質の証拠ではない）。CIの60枚組み立て・初期ロード測定・公開は進行中で未完了。
+
+
+- 2026-12-16 17:24 JST 追検証：main `8b99eee`、専用HEAD `0f14d63`。run `49728711865` の12 render＋assemble全成功を再確認。artifact `16968575679`、ZIP 6,052,011 bytes、GitHub公表digest `cfa7a62aeb09779af909b30fdf18dfed4a20ae79b6232b8fdfd51840ae20ac0e`（前回照合一致報告、今回はZIP自体未再取得）。引継ぎ実ファイル quality-report.json / initial-load-report.json / representatives.jpg を実読。WebP 60枚 5,052,256 bytes、緊急PNG 738,068 bytes、画像合計5,790,324 bytes、初期3枚259,874 bytes。Linux Chromium 390×844・10Mbps/100ms模擬で初回532.2ms、3枚535.1ms、820×1180で532.9/533.9ms、全初期HTTP200・ページエラー0。実機・公開CDNではない。代表0/15/22/30/45/59を目視：塔の暖色照明と暗青の街並みは一貫し、視点変化は自然に見える。建物の反復、暗い屋根、空の平坦さ、遠景の模型感は残存。近接v18平均輝度0.17317対v19 frame22 0.17091（異なる視点・ビルド）。試作色調は維持、写実性は未合格。先読み方式維持。今回の環境ではSite更新ツールが見つからず、全60枚の実ファイルとbrowser-reportも手元にないため公開未実施。既存Siteは変更せず、再レンダリングなし。
 
 ## 事前レンダリング試作 — 東京 v18（2026-12-16）
 
