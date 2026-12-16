@@ -1,0 +1,77 @@
+{
+  "environment": "Blender 4.3.2 / CPU 8 threads / 540x960; no OIDN in local build",
+  "comparison": [
+    {
+      "samples": 32,
+      "render_seconds": 41.39,
+      "denoising": false,
+      "png": {
+        "file": "tokyo.png",
+        "width": 540,
+        "height": 960,
+        "bytes": 1218935,
+        "sha256": "009ed765412227fda863f4eee40068ad168623738e9d9fe42d7c32e21cf140b8",
+        "mean_luminance": 0.17107718557038784,
+        "luminance_variance": 0.028876855542011973
+      },
+      "webp": {
+        "file": "tokyo.webp",
+        "width": 540,
+        "height": 960,
+        "bytes": 154748,
+        "sha256": "8f7968188ec002a605e99175a0300b4b959b39b839044cd8ec46eb9ec459735b",
+        "mean_luminance": 0.1715253983947478,
+        "luminance_variance": 0.02889703337815998
+      },
+      "highpass_proxy": 0.01351195997893806
+    },
+    {
+      "samples": 96,
+      "render_seconds": 100.1,
+      "denoising": false,
+      "png": {
+        "file": "tokyo.png",
+        "width": 540,
+        "height": 960,
+        "bytes": 1136003,
+        "sha256": "dc3da532ca8fcb4bb309c981e9a1cd6b77a2ee599f084ccd35ce0f04df3db179",
+        "mean_luminance": 0.1731668390950217,
+        "luminance_variance": 0.02797803615955383
+      },
+      "webp": {
+        "file": "tokyo.webp",
+        "width": 540,
+        "height": 960,
+        "bytes": 125334,
+        "sha256": "685bdc61105e91e9f8edec7558e74129717898f998bd861b32f501d0ebbb245d",
+        "mean_luminance": 0.17358313637934983,
+        "luminance_variance": 0.027975727008418726
+      },
+      "highpass_proxy": 0.008127454086765643
+    }
+  ],
+  "metric": "median absolute luminance Laplacian, matched pixels selected by abs(96-sample Laplacian)<0.045; includes real texture, not isolated noise",
+  "finish": {
+    "algorithm": "5x5 joint RGB bilateral, 82% blend, range sigma .075, spatial sigma 1.15px",
+    "seconds": 0.562,
+    "webp": {
+      "file": "tokyo.webp",
+      "width": 540,
+      "height": 960,
+      "bytes": 85004,
+      "sha256": "89a4ae0428b868095094226aa453f03717376dfac09aee2f53ad05cd5c4375a7",
+      "mean_luminance": 0.17317054502641221,
+      "luminance_variance": 0.027634183164037422
+    },
+    "png": {
+      "file": "tokyo.png",
+      "width": 540,
+      "height": 960,
+      "bytes": 739072,
+      "sha256": "5d15581ac8bce41d199dc5de0179c94263de487f5304544d67cd369a9654e66e",
+      "mean_luminance": 0.172954836103421,
+      "luminance_variance": 0.027595773164526934
+    },
+    "highpass_proxy": 0.0023395206727087337
+  }
+}

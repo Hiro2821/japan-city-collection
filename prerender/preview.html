@@ -5,21 +5,39 @@
 <script>
 (async()=>{
   const c=document.querySelector('#view'),ctx=c.getContext('2d'),status=document.querySelector('#status');
+  const retryDelays=[300,900], networkTimeout=10000;
   let urls, staticOnly=false;
-  try {
-    const r=await fetch('frames/manifest.json');
-    if(!r.ok)throw Error('Manifest HTTP');
-    const m=await r.json();
-    if(!Array.isArray(m.frames)||m.frames.length<2||m.frames.length>300||
-       !m.frames.every((x,i)=>x==='frame-'+String(i).padStart(4,'0')+'.webp'))throw Error('Manifest format');
-    urls=m.frames.map(x=>'frames/'+x);
-  } catch {
+  async function manifest(){
+    for(let attempt=0;attempt<=retryDelays.length;attempt++){
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),networkTimeout);
+      try{
+        const r=await fetch('frames/manifest.json',{signal:controller.signal,cache:attempt?'reload':'default'});
+        if(!r.ok)throw Error('Manifest HTTP');
+        const m=await r.json();
+        if(!Array.isArray(m.frames)||m.frames.length<2||m.frames.length>300||
+           !m.frames.every((x,i)=>x==='frame-'+String(i).padStart(4,'0')+'.webp'))throw Error('Manifest format');
+        return m.frames.map(x=>'frames/'+x);
+      }catch(e){if(attempt===retryDelays.length)throw e}
+      finally{clearTimeout(timeout)}
+      await new Promise(resolve=>setTimeout(resolve,retryDelays[attempt]));
+    }
+  }
+  try { urls=await manifest() } catch {
     // The sequence always starts with this known WebP. PNG is reserved for
     // a second-level failure, so ordinary visits never download the large PNG.
     staticOnly=true; urls=['frames/frame-0000.webp'];
   }
   const cache=new Map(),pending=new Map(),failed=new Set();
-  let wanted=0,shown=-1,raf=0,pngStarted=false;
+  const attempts=new Map(),backoff=new Map();
+  let wanted=0,shown=-1,raf=0,pngStarted=false,direction=1;
+  function prune(){
+    for(const k of cache.keys())if(Math.abs(k-wanted)>6&&k!==shown)cache.delete(k);
+  }
+  function retrying(){
+    c.dataset.state='retrying';
+    status.textContent='Reconnecting…';
+  }
   function paint(im){
     if(c.width!==im.naturalWidth||c.height!==im.naturalHeight){
       c.width=im.naturalWidth;c.height=im.naturalHeight;
@@ -48,43 +66,61 @@
   function draw(i){
     const im=cache.get(i);
     if(!im)return;
-    paint(im);shown=i;c.dataset.frame=String(i);
+    paint(im);shown=i;c.dataset.frame=String(i);prune();
     c.dataset.state=staticOnly?'poster':'ready';
     status.textContent=staticOnly?'Still preview':Math.round(i/(urls.length-1)*100)+'%';
   }
   function load(i){
-    if(i<0||i>=urls.length||cache.has(i)||failed.has(i)||pending.has(i)||pending.size>=5)return;
+    if(i<0||i>=urls.length||cache.has(i)||failed.has(i)||pending.has(i)||backoff.has(i)||pending.size>=5)return;
+    const attempt=attempts.get(i)||0;
     const im=new Image();pending.set(i,im);
-    im.onload=()=>{
-      pending.delete(i);cache.set(i,im);
-      if(i===wanted||(shown<0&&(i===0||Math.abs(i-wanted)<=2)))draw(i);
-      for(const k of cache.keys())if(Math.abs(k-wanted)>6&&k!==shown)cache.delete(k);
+    let settled=false,timer;
+    function finish(ok){
+      if(settled)return;
+      settled=true;clearTimeout(timer);pending.delete(i);
+      im.onload=im.onerror=null;
+      if(ok){
+        attempts.delete(i);cache.set(i,im);
+        if(i===wanted||(shown<0&&(i===0||Math.abs(i-wanted)<=2)&&!failed.has(wanted)))draw(i);
+        prune();
+      }else if(attempt<retryDelays.length){
+        attempts.set(i,attempt+1);
+        if(i===wanted)retrying();
+        // After the delay update() only reloads nearby or currently wanted frames.
+        backoff.set(i,setTimeout(()=>{backoff.delete(i);schedule()},retryDelays[attempt]));
+      }else{
+        attempts.delete(i);failed.add(i);
+        if(i===wanted)unavailable();
+        if(i===0&&shown<0)emergencyPoster();
+      }
       schedule();
-    };
-    im.onerror=()=>{
-      pending.delete(i);failed.add(i);
-      if(i===wanted)unavailable();
-      if(i===0&&shown<0)emergencyPoster();
-      schedule();
-    };
-    im.src=urls[i];
+    }
+    im.onload=()=>finish(true);
+    im.onerror=()=>finish(false);
+    timer=setTimeout(()=>{finish(false);im.removeAttribute('src')},networkTimeout);
+    // A unique retry URL avoids reusing a cached failure.
+    im.src=urls[i]+(attempt?'?retry='+attempt:'');
   }
   function update(){
     raf=0;
     const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);
-    wanted=Math.round(Math.max(0,Math.min(1,scrollY/max))*(urls.length-1));
+    const target=Math.round(Math.max(0,Math.min(1,scrollY/max))*(urls.length-1));
+    if(target!==wanted)direction=Math.sign(target-wanted);
+    wanted=target;prune();
     c.dataset.target=String(wanted);
     if(failed.has(wanted)){
-      // A valid static PNG fallback must remain in poster state.
       if(!(staticOnly&&c.dataset.state==='poster'))unavailable();
     } else if(cache.has(wanted)&&(shown!==wanted||c.dataset.state!==(staticOnly?'poster':'ready')))draw(wanted);
+    else if(backoff.has(wanted)||attempts.has(wanted))retrying();
     load(wanted);
-    for(let d=1;d<=2;d++){load(wanted+d);load(wanted-d)}
     if(shown<0)load(0);
+    for(let d=1;d<=2;d++){load(wanted+direction*d);load(wanted-direction*d)}
   }
   function schedule(){if(!raf)raf=requestAnimationFrame(update)}
   addEventListener('scroll',schedule,{passive:true});
   addEventListener('resize',schedule);
+  // Browser reconnection grants exhausted frames a fresh bounded attempt budget.
+  addEventListener('online',()=>{failed.clear();if(shown<0)pngStarted=false;schedule()});
   update();
 })();
 </script></html>

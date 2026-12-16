@@ -6,6 +6,7 @@ CHROME_PATH). This is browser emulation, never an iPhone performance test.
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -66,7 +67,7 @@ try:
             def missing(route):
                 requests.append(route.request.url)
                 route.abort()
-            page.route('**/frames/'+manifest[middle],missing)
+            page.route(re.compile(r'/frames/'+re.escape(manifest[middle])+r'(?:\?.*)?$'),missing)
             page.goto(url); first=frame(page,0)
             scroll(page,middle/(len(manifest)-1))
             page.wait_for_function("document.querySelector('#view').dataset.state === 'unavailable'")
@@ -76,9 +77,26 @@ try:
             scroll(page,middle/(len(manifest)-1))
             page.wait_for_function("document.querySelector('#view').dataset.state === 'unavailable'")
             assert frame(page,len(manifest)-1)==last
-            assert len(requests)==1, requests
+            assert len(requests)==3, requests
             assert not errors, errors
             report['scenarios'].append({'missing_frame':manifest[middle],'failed_requests':len(requests),'retained_last_frame':True,'valid_frame_recovery':True,'page_errors':errors})
+            page.unroute(re.compile(r'/frames/'+re.escape(manifest[middle])+r'(?:\?.*)?$'),missing)
+            page.evaluate("window.dispatchEvent(new Event('online'))")
+            assert frame(page,middle) not in (first,last)
+            report['scenarios'][-1]['online_recovery']=True
+            page.close()
+            # One transient failure must be retried without changing scroll position.
+            page=browser.new_page(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
+            attempts=[]
+            def transient(route):
+                attempts.append(route.request.url)
+                if len(attempts)==1: route.abort()
+                else: route.continue_()
+            page.route(re.compile(r'/frames/'+re.escape(manifest[middle])+r'(?:\?.*)?$'),transient)
+            page.goto(url); frame(page,0)
+            scroll(page,middle/(len(manifest)-1)); frame(page,middle)
+            assert len(attempts)==2 and '?retry=1' in attempts[-1], attempts
+            report['scenarios'].append({'transient_frame':manifest[middle],'attempts':len(attempts),'automatic_recovery':True})
             page.close()
             page=browser.new_page(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
             page.route('**/frames/manifest.json',lambda route: route.fulfill(status=500,body='unavailable'))
@@ -87,11 +105,12 @@ try:
             page.goto(url); page.wait_for_function("document.querySelector('#view').dataset.state === 'poster'")
             assert not errors, errors
             assert not any(u.endswith('/tokyo.png') for u in requests), requests
-            report['scenarios'].append({'manifest_failure':'webp poster','png_downloads':0,'page_errors':errors})
+            assert sum(u.endswith('/frames/manifest.json') for u in requests)==3, requests
+            report['scenarios'].append({'manifest_failure':'webp poster','manifest_attempts':3,'png_downloads':0,'page_errors':errors})
             page.close()
             page=browser.new_page(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
             page.route('**/frames/manifest.json',lambda route: route.fulfill(status=500,body='unavailable'))
-            page.route('**/frames/frame-0000.webp',lambda route: route.abort())
+            page.route(re.compile(r'/frames/frame-0000\.webp(?:\?.*)?$'),lambda route: route.abort())
             requests=[]; errors=[]
             page.on('request',lambda request:requests.append(request.url))
             page.on('pageerror',lambda error:errors.append(str(error)))

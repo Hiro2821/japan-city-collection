@@ -1,0 +1,19 @@
+{
+  "images": [
+    {
+      "file": "tokyo.png",
+      "width": 540,
+      "height": 960,
+      "bytes": 1136003,
+      "mean_luminance": 0.17308720208942385,
+      "luminance_variance": 0.02788684988862759
+    }
+  ],
+  "transitions": [],
+  "total_bytes": 1136003,
+  "poster_bytes": 1136003,
+  "normal_scroll_image_bytes": 1136003,
+  "first_webp_bytes": null,
+  "emergency_png_bytes": 1136003,
+  "delivery_image_bytes": 1136003
+}

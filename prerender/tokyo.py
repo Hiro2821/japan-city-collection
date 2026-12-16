@@ -408,6 +408,72 @@ print('Blender version:', bpy.app.version_string, flush=True)
 s.render.resolution_x=540; s.render.resolution_y=960; s.render.resolution_percentage=100
 s.render.image_settings.file_format='PNG'; s.render.filepath=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else '/tmp/tokyo.png'
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+def blue_hour():
+    """Opt-in cinematic lighting study; retains v17 daytime defaults."""
+    rng=random.Random(1818)
+    sun.data.energy=.11
+    sun.data.color=(.48,.60,1)
+    sun.rotation_euler=Vector((-.78,.32,-.22)).to_track_quat('-Z','Y').to_euler()
+    for link in list(bg.inputs['Color'].links): wl.remove(link)
+    bg.inputs['Color'].default_value=(.065,.105,.22,1)
+    bg.inputs['Strength'].default_value=.48
+    gradient.color_ramp.elements[0].color=(.24,.15,.13,1)
+    gradient.color_ramp.elements.new(.20).color=(.045,.083,.18,1)
+    gradient.color_ramp.elements[-1].color=(.008,.018,.055,1)
+    cloud_mix.inputs[2].default_value=(.075,.085,.14,1)
+    camera_bg.inputs['Strength'].default_value=.68
+    haze.inputs[2].default_value=(.025,.039,.075,1)
+    factor.inputs[1].default_value=.32
+    s.view_settings.exposure=.05
+    def emitter(name,color,strength):
+        m=mat(name,color,0,.32)
+        shader=m.node_tree.nodes.get('Principled BSDF')
+        shader.inputs['Emission Color'].default_value=(*color,1)
+        shader.inputs['Emission Strength'].default_value=strength
+        return m
+    lit=[emitter('Warm occupied window',(.95,.54,.25),1.6),
+         emitter('Neutral occupied window',(.72,.82,.95),1.05),
+         emitter('Dim occupied window',(.85,.68,.43),.55)]
+    # Use per-instance data overrides rather than modifying shared mesh materials.
+    # A random subset of windows is lit; bands are broken into individual panes.
+    for obj in list(s.objects):
+        if obj.name.startswith(('Window','Infill window')) and rng.random()<.36:
+            obj.material_slots[0].link='OBJECT'; obj.material_slots[0].material=rng.choice(lit)
+        elif obj.name.startswith(('Ribbon glazing','Outer glazing')):
+            x,y,z=obj.location; w,d,height=obj.scale
+            for side in (-1,1):
+                for k in range(-2,3):
+                    if rng.random()<.38:
+                        cube('Occupied ribbon pane',(x+k*w/5,y+side*(d/2+.012),z),(w*.155,.016,height*.83),rng.choice(lit))
+                    if rng.random()<.38:
+                        cube('Occupied ribbon pane',(x+side*(w/2+.012),y+k*d/5,z),(.016,d*.155,height*.83),rng.choice(lit))
+    # Tower floodlights provide a warm focal point without making the whole
+    # tower surface emissive. Small lights reinforce the deck and antenna.
+    def area(name,position,target,energy,color,size):
+        data=bpy.data.lights.new(name,'AREA'); data.energy=energy; data.color=color; data.shape='DISK'; data.size=size
+        ob=bpy.data.objects.new(name,data); s.collection.objects.link(ob); ob.location=position
+        ob.rotation_euler=(Vector(target)-ob.location).to_track_quat('-Z','Y').to_euler()
+    for j in range(4):
+        a=j*math.tau/4+math.pi/4
+        for z,r,aim,power in [(5,18,17,2200),(23,12,35,1500),(45,7,58,600)]:
+            area('Tower warm wash',(r*math.cos(a),r*math.sin(a),z),(0,0,aim),power,(1,.42,.115),5)
+    deck=emitter('Tower deck warm interior',(1,.62,.26),2.2)
+    for obj in s.objects:
+        if obj.name.startswith(('Main deck windows','Upper deck windows')):
+            obj.material_slots[0].link='OBJECT'; obj.material_slots[0].material=deck
+    beacon=emitter('Tower aviation light',(1,.055,.026),5)
+    for z in (48,60,74.8):
+        cube('Tower beacon',(0,0,z),(.40,.40,.35),beacon)
+    for material,color,strength in [(headlamp,(.72,.85,1),4),(taillamp,(1,.025,.012),3),(fixture,(1,.72,.32),2.8)]:
+        shader=material.node_tree.nodes.get('Principled BSDF'); shader.inputs['Emission Color'].default_value=(*color,1); shader.inputs['Emission Strength'].default_value=strength
+    for y in (-112,-92,-68,-43,-18):
+        for side in (-1,1):
+            area('Boulevard lamp',(side*2.4,y,2.65),(side*1.5,y,0),12,(1,.68,.30),.8)
+    road.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value=.38
+    # Restrained lens bloom in linear light; no simulated rain or logos.
+    glare=cn.new('CompositorNodeGlare'); glare.glare_type='FOG_GLOW'; glare.quality='HIGH'; glare.threshold=1.3; glare.size=7
+    cl.new(haze.outputs[0],glare.inputs['Image']); cl.new(glare.outputs['Image'],composite.inputs['Image'])
+
 def place_camera(t,street=False):
     if street:
         cam.location=(-.32+.64*t,-66+24*t,.67)
@@ -462,7 +528,26 @@ def render_sequence(output,count,street=False):
             s.render.image_settings.file_format='WEBP'
             s.render.image_settings.quality=85
     (folder/'manifest.json').write_text(json.dumps({'frames':names}),encoding='utf-8')
-if len(args)>1 and args[1]=='--check-street':
+if len(args)>1 and args[1]=='--blue-hour':
+    # A single still: count decisions and visual review precede any sequence.
+    place_camera(.38)
+    blue_hour()
+    samples=int(args[2]) if len(args)>2 else 96
+    if not 16<=samples<=256: raise ValueError('samples 16..256')
+    s.cycles.samples=samples
+    s.cycles.use_adaptive_sampling=False
+    # Check the build's actual denoiser capability, not just version number.
+    denoisers=s.cycles.bl_rna.properties['denoiser'].enum_items.keys()
+    s.cycles.use_denoising='OPENIMAGEDENOISE' in denoisers and '--no-denoise' not in args
+    if s.cycles.use_denoising: s.cycles.denoiser='OPENIMAGEDENOISE'
+    print(f'BLUE_HOUR samples={samples} denoising={s.cycles.use_denoising} seed={s.cycles.seed}',flush=True)
+    checkpoint('blue-hour start')
+    bpy.ops.render.render(write_still=True)
+    checkpoint('blue-hour complete')
+    p=Path(args[0])
+    s.render.image_settings.file_format='WEBP'; s.render.image_settings.quality=85
+    bpy.data.images['Render Result'].save_render(filepath=str(p.with_suffix('.webp')),scene=s)
+elif len(args)>1 and args[1]=='--check-street':
     validate_street_camera(args[0])
 elif len(args)>1 and args[1] in ('--sequence','--street-sequence'):
     count=int(args[2]) if len(args)>2 else 5

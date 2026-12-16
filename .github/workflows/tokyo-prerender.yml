@@ -7,7 +7,35 @@ on:
 permissions:
   contents: read
 jobs:
+  preview-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: node prerender/test_preview_mock.cjs
+      - run: python -m py_compile prerender/tokyo.py prerender/test_preview.py prerender/test_preview_fixtures.py
+      - name: Browser retry and reverse tests on deterministic test images
+        run: |
+          python -m venv /tmp/tokyo-browser
+          /tmp/tokyo-browser/bin/pip install playwright==1.51.0 Pillow
+          /tmp/tokyo-browser/bin/python prerender/test_preview_fixtures.py test-output
+          cp prerender/preview.html test-output/index.html
+          if command -v google-chrome >/dev/null; then
+            export CHROME_PATH="$(command -v google-chrome)"
+          else
+            /tmp/tokyo-browser/bin/python -m playwright install --with-deps chromium
+          fi
+          /tmp/tokyo-browser/bin/python prerender/test_preview.py test-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tokyo-preview-fixture-regression
+          path: test-output/browser-report.json
+          retention-days: 3
   render:
+    # Freeze sequence generation pending visual review of the opt-in still.
+    # Manual dispatch remains for earlier v17 reproduction, not for development.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
