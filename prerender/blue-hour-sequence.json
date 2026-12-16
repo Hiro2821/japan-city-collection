@@ -1,0 +1,13 @@
+{
+  "preset": "v18-blue-hour",
+  "approval": "Shibu 2026-12-16; 60-frame aerial trial",
+  "frames": 60,
+  "samples": 96,
+  "seed": 0,
+  "width": 540,
+  "height": 960,
+  "webp_quality": 85,
+  "shard_frames": 5,
+  "filter": "v18-display-bilateral",
+  "path": "v17 aerial, t = frame_index / 59"
+}

@@ -30,7 +30,7 @@
   }
   const cache=new Map(),pending=new Map(),failed=new Set();
   const attempts=new Map(),backoff=new Map();
-  let wanted=0,shown=-1,raf=0,pngStarted=false,direction=1;
+  let wanted=0,shown=-1,raf=0,pngStarted=false,direction=1,firstPaint=false;
   function prune(){
     for(const k of cache.keys())if(Math.abs(k-wanted)>6&&k!==shown)cache.delete(k);
   }
@@ -43,6 +43,7 @@
       c.width=im.naturalWidth;c.height=im.naturalHeight;
     }
     ctx.drawImage(im,0,0);
+    if(!firstPaint){firstPaint=true;globalThis.performance?.mark?.('tokyo-first-frame')}
   }
   function emergencyPoster(){
     if(pngStarted)return;

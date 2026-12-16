@@ -1,0 +1,76 @@
+name: Tokyo approved blue-hour 60 frames
+on:
+  push:
+    branches: [chatgpt/prerender-tokyo]
+    paths: ['prerender/blue-hour-sequence.json', '.github/workflows/tokyo-blue-hour-sequence.yml']
+permissions:
+  contents: read
+concurrency:
+  group: tokyo-blue-hour-sequence
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install free CPU renderer and finishing tools
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -y blender
+          python -m venv /tmp/tokyo-finish
+          /tmp/tokyo-finish/bin/pip install numpy==2.2.6 Pillow==11.2.1
+      - name: Render the approved camera range
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          mkdir -p raw finished
+          start=$((SHARD*5)); end=$((start+5))
+          set -o pipefail
+          blender -b -t 4 --python-exit-code 1 -P prerender/tokyo.py -- "$PWD/raw/tokyo.png" --blue-hour-sequence prerender/blue-hour-sequence.json "$start" "$end" | tee raw/render.log
+          /tmp/tokyo-finish/bin/python prerender/sequence_pipeline.py finish raw finished
+      - name: Upload completed shard
+        uses: actions/upload-artifact@v4
+        with:
+          name: blue-hour-shard-${{ matrix.shard }}
+          path: finished/
+          if-no-files-found: error
+          retention-days: 3
+  assemble-and-test:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: blue-hour-shard-*
+          path: shards
+      - run: |
+          python -m venv /tmp/tokyo-browser
+          /tmp/tokyo-browser/bin/pip install numpy==2.2.6 Pillow==11.2.1 playwright==1.51.0
+      - name: Check all 60 images, metadata, capacity, and representative views
+        run: |
+          /tmp/tokyo-browser/bin/python prerender/sequence_pipeline.py assemble shards output --config prerender/blue-hour-sequence.json --reference prerender/evidence/v18/blue-hour.webp
+          cp prerender/preview.html output/index.html
+      - name: Real-frame browser regression and cold loading measurement
+        run: |
+          if command -v google-chrome >/dev/null; then
+            export CHROME_PATH="$(command -v google-chrome)"
+          else
+            /tmp/tokyo-browser/bin/python -m playwright install --with-deps chromium
+          fi
+          /tmp/tokyo-browser/bin/python prerender/test_preview.py output
+          /tmp/tokyo-browser/bin/python prerender/measure_initial_load.py output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tokyo-blue-hour-60
+          path: output/
+          if-no-files-found: error
+          retention-days: 3

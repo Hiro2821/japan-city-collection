@@ -474,19 +474,21 @@ def blue_hour():
     glare=cn.new('CompositorNodeGlare'); glare.glare_type='FOG_GLOW'; glare.quality='HIGH'; glare.threshold=1.3; glare.size=7
     cl.new(haze.outputs[0],glare.inputs['Image']); cl.new(glare.outputs['Image'],composite.inputs['Image'])
 
-def place_camera(t,street=False):
+def place_camera(t,street=False,lighting=True):
     if street:
         cam.location=(-.32+.64*t,-66+24*t,.67)
         target=Vector((0,0,23+8*t))
         cam.data.lens=22
-        sun.rotation_euler=Vector((-.12,.54,-.84)).to_track_quat('-Z','Y').to_euler()
-        sun.data.energy=3.4; s.view_settings.exposure=.12
+        if lighting:
+            sun.rotation_euler=Vector((-.12,.54,-.84)).to_track_quat('-Z','Y').to_euler()
+            sun.data.energy=3.4; s.view_settings.exposure=.12
     else:
         a=math.radians(-53+24*t); radius=182-25*t
         cam.location=(radius*math.cos(a),radius*math.sin(a),100-18*t)
         target=Vector((0,0,25)); cam.data.lens=48
-        sun.rotation_euler=Vector((-.62,.44,-.60)).to_track_quat('-Z','Y').to_euler()
-        sun.data.energy=3.15; s.view_settings.exposure=-.18
+        if lighting:
+            sun.rotation_euler=Vector((-.62,.44,-.60)).to_track_quat('-Z','Y').to_euler()
+            sun.data.energy=3.15; s.view_settings.exposure=-.18
     cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
 def validate_street_camera(output):
     # Sample the path, check clearance near the camera and central tower
@@ -528,7 +530,49 @@ def render_sequence(output,count,street=False):
             s.render.image_settings.file_format='WEBP'
             s.render.image_settings.quality=85
     (folder/'manifest.json').write_text(json.dumps({'frames':names}),encoding='utf-8')
-if len(args)>1 and args[1]=='--blue-hour':
+def render_blue_hour_shard(output,config_path,start,end):
+    """A shard of the approved aerial path. All shards use identical scene/seed.
+    PNG is an intermediate only, encoded with the v18 display-space filter later.
+    start inclusive, end exclusive; no work outside the assigned frames.
+    """
+    config=json.loads(Path(config_path).read_text())
+    count=config['frames']; samples=config['samples']
+    assert count==60 and samples==96 and config['seed']==0 and config['width']==540 and config['height']==960
+    assert config['preset']=='v18-blue-hour' and 0<=start<end<=count
+    folder=Path(output).parent; folder.mkdir(parents=True,exist_ok=True)
+    place_camera(0)
+    blue_hour()
+    s.cycles.samples=samples
+    s.cycles.seed=config['seed']
+    s.cycles.use_adaptive_sampling=False
+    s.cycles.use_denoising=False # v18 approved still used no OIDN; same finish is applied offline.
+    s.cycles.use_animated_seed=False
+    s.render.use_persistent_data=True
+    s.render.image_settings.file_format='PNG'
+    s.render.image_settings.color_mode='RGB'
+    s.render.image_settings.color_depth='8'
+    s.render.resolution_x=config['width']; s.render.resolution_y=config['height']
+    report={'config':config,'blender':bpy.app.version_string,'threads':s.render.threads,
+            'samples':s.cycles.samples,'denoising':s.cycles.use_denoising,'seed':s.cycles.seed,
+            'view_transform':s.view_settings.view_transform,'look':s.view_settings.look,
+            'exposure':s.view_settings.exposure,'sun_energy':sun.data.energy,'frames':[]}
+    # Once initialized, camera motion must not reset the v18 light/exposure.
+    expected=(s.view_settings.exposure,sun.data.energy,tuple(sun.rotation_euler))
+    for i in range(start,end):
+        t=i/(count-1)
+        place_camera(t,lighting=False)
+        assert (s.view_settings.exposure,sun.data.energy,tuple(sun.rotation_euler))==expected
+        name=f'frame-{i:04d}.png'; s.render.filepath=str(folder/name)
+        began=time.monotonic(); bpy.ops.render.render(write_still=True)
+        report['frames'].append({'index':i,'t':t,'file':name,'camera':[float(x) for x in cam.location],
+                                 'rotation':[float(x) for x in cam.rotation_euler],
+                                 'seconds':round(time.monotonic()-began,3),'bytes':(folder/name).stat().st_size})
+        (folder/'render-info.json').write_text(json.dumps(report,indent=2))
+        print(f"BLUE_HOUR_FRAME {i}/{count-1} {report['frames'][-1]['seconds']}s",flush=True)
+
+if len(args)>1 and args[1]=='--blue-hour-sequence':
+    render_blue_hour_shard(args[0],args[2],int(args[3]),int(args[4]))
+elif len(args)>1 and args[1]=='--blue-hour':
     # A single still: count decisions and visual review precede any sequence.
     place_camera(.38)
     blue_hour()
